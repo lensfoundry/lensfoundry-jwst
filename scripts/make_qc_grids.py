@@ -1,35 +1,34 @@
 #!/usr/bin/env python
 """
-Tile every lens's stamp into per-filter-group QC mosaics.
+Tile every lens's stamp into per-filter QC grids.
 
 Reads the postage stamps already written by make_stamps.py
-(data/stamps/<sample>/<lens>/<filt>/stamp12_{sci,noise}.fits) and lays every
-available lens out on a 5-wide grid, one mosaic per (filter group, data type). Nothing
-is re-drizzled or re-cut - this only reads existing stamp FITS files.
+(data/stamps/<sample>/[<category>/]<lens>/<FILT>/stamp<S>_{sci,noise}.fits) and lays
+every available lens out on a 5-wide grid, one grid per (filter, data type:
+signal / noise / snr), written to data/qc/<sample>/. Nothing is re-reduced or
+re-cut - this only reads existing stamp FITS files. The PSF kernels get their own
+grids from make_psf_grids.py.
 
-Filter groups come from mosaic_groups.py, shared with make_psf_mosaics.py, so both
-scripts stay in sync. For slacs_gold/slacs_other (SLACS: WFPC2 F606W and ACS F555W
-never share a lens):
-    f814W          - ACS/WFC
-    f606W_f555W    - WFPC2 F606W (+ split-visit f606W_v2) merged with ACS F555W
-    f160W          - WFC3/IR only (NICMOS F160W products were deleted, see AGENTS.md)
-gallery (WFC3/UVIS, no cross-filter merging) gets one group per filter: f225W, f275W,
-f438W, f606W, f814W. A sample not listed in mosaic_groups.py falls back to one group
-per filter subdirectory found on disk.
+Filter groups come from mosaic_groups.py: one group per filter found on disk, in
+channel order (SW first) - no cross-filter merging for NIRCam.
 
-Each mosaic panel shows the full stamp as cut by make_stamps.py (12" square by
-default). Colour/stretch is inferno + an asinh stretch (astropy.visualization), the
-standard astronomy image convention: it handles the negative background-noise pixels
-smoothly (no NaN-masking artifacts) while still showing faint outskirts and bright
-cores together.
+Lenses of a categorised sample (cowls-mahler) are tiled category by category
+(alphabetical: complex, limited, multi_galaxy, prime) and each panel carries its
+category tag (C/L/MG/P) at the bottom left, like the HST repo's mosaics.
+
+Each panel shows the full stamp as cut by make_stamps.py (12" square by default,
+7" for B1938+666). Colour/stretch is inferno + an asinh stretch
+(astropy.visualization), the standard astronomy image convention: it handles the
+negative background-noise pixels smoothly (no NaN-masking artifacts) while still
+showing faint outskirts and bright cores together.
 
 --size tiles the stamp<size>_* stamps of another size into their own
-data/mosaics_<size>arcsec/ instead, mirroring make_stamps.py so the two sizes' QC PNGs
+data/qc_<size>arcsec/ instead, mirroring make_stamps.py so the two sizes' QC PNGs
 never overwrite each other -- see stamp_paths.py.
 
 Usage:
-    uv run python scripts/make_mosaics.py --sample slacs_gold
-    uv run python scripts/make_mosaics.py --sample slacs_gold --size 20
+    uv run python scripts/make_qc_grids.py --sample templates
+    uv run python scripts/make_qc_grids.py --sample cowls-mahler --size 12
 """
 
 import argparse
@@ -86,41 +85,33 @@ def find_stamp_pair(filt_dir):
     return None, None
 
 
-def short_filt(filt):
-    """f606W[_v2] -> f6[_v2], f555W -> f5, for compact panel titles."""
-    return filt.replace('f606W', 'f6').replace('f555W', 'f5')
-
-
 def build_group(stamps_dir, precedence):
-    """Entries for one mosaic group. `precedence` is a list of filter-dir names tried
-    in order per lens, so every lens contributes exactly one panel - needed for groups
-    that merge filters from mutually-exclusive instruments (SLACS' WFPC2 F606W / ACS
-    F555W, and the split-visit f606W/f606W_v2 keys). `group` (the per-panel colourbar-
-    split key) is only set for multi-filter groups: the two sit on very different
-    scales in every panel type (signal/noise: ~100x native flux-scale gap; SNR: WFPC2
-    F606W is itself far noisier than ACS F555W), so those mosaics split the colourbar
-    per instrument rather than share one."""
+    """Entries for one grid, as (lens, label, sci_path, noise_path, group, tag).
+    `precedence` is a list of filter-dir names tried in order per lens, so every lens
+    contributes exactly one panel. `group` (the per-panel colourbar-split key) is only
+    set for multi-filter groups, which NIRCam does not have. `tag` is the lens's
+    category initial (C/L/MG/P) for a categorised sample, else None.
+    Lenses tile category by category (alphabetical dir order), lens-alphabetical
+    within one."""
     entries = []
     root, sample = os.path.split(os.path.normpath(stamps_dir))
     lens_dirs = sorted({os.path.dirname(d) for d in stamp_paths.band_dirs(root, sample)},
-                       key=os.path.basename)                 # every layout, incl. category dirs
+                       key=lambda d: (os.path.dirname(d), os.path.basename(d)))
     for lens_dir in lens_dirs:
         lens = os.path.basename(lens_dir)
+        cat = mast_target_names.category(lens, sample)
+        tag = ''.join(w[0] for w in cat.split('_')).upper() if cat else None
         for filt in precedence:
             band_dir = os.path.join(lens_dir, filt)
-            # Gitignored band dirs (slacs_other's SNAP f814W diagnostics) are not products
-            # and must not appear in a tracked mosaic -- same guard as every other sweep.
+            # A gitignored band dir is not a product and must not appear in a tracked
+            # grid -- same guard as every other sweep.
             if stamp_paths.gitignored([band_dir], ws_path):
                 continue
             sci, noise = find_stamp_pair(band_dir)
             if sci is None:
                 continue
-            if len(precedence) > 1:
-                short = short_filt(filt)
-                label, group = f'{lens} [{short}]', short.split('_')[0]
-            else:
-                label, group = lens, None
-            entries.append((lens, label, sci, noise, group))
+            label = lens
+            entries.append((lens, label, sci, noise, None, tag))
             break
     return entries
 
@@ -325,6 +316,12 @@ def plot_mosaic(entries, arrays, title_key, out_path, panel_label, split_by=None
                 color='white', fontsize=TITLE_FONTSIZE,
                 path_effects=[pe.withStroke(linewidth=3, foreground='black')])
 
+        tag = entries[i].get('tag')
+        if tag:
+            ax.text(0.04, 0.03, tag, transform=ax.transAxes, ha='left', va='bottom',
+                    color='white', fontsize=TITLE_FONTSIZE - 4,
+                    path_effects=[pe.withStroke(linewidth=2.5, foreground='black')])
+
     fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005,
                         wspace=0.02, hspace=0.02)
 
@@ -426,33 +423,23 @@ def main():
             print(f"{group_name}: no stamps found under {stamps_dir}, skipping")
             continue
 
-        entries = [{'lens': lens, 'label': label} for lens, label, _, _, _ in entries_raw]
-        groups = [group for _, _, _, _, group in entries_raw]
-        # Only split the colourbar when the group actually mixes >1 instrument -
-        # f814W/f160W are single-instrument, so groups is all-None there.
-        split_by = groups if any(g is not None for g in groups) else None
+        entries = [{'lens': lens, 'label': label, 'tag': tag}
+                   for lens, label, _, _, _, tag in entries_raw]
         print(f"{group_name}: {len(entries)} lenses")
 
         signals, noises, snrs = [], [], []
-        for lens, label, sci_path, noise_path, group in entries_raw:
+        for lens, label, sci_path, noise_path, group, tag in entries_raw:
             sig, noi, snr = load_signal_noise_snr(sci_path, noise_path)
             signals.append(sig)
             noises.append(noi)
             snrs.append(snr)
 
         plot_mosaic(entries, signals, 'label',
-                    os.path.join(out_dir, f'{group_name}_signal.png'), 'signal (counts/s)',
-                    split_by=split_by)
+                    os.path.join(out_dir, f'{group_name}_signal.png'), 'signal (counts/s)')
         plot_mosaic(entries, noises, 'label',
-                    os.path.join(out_dir, f'{group_name}_noise.png'), 'noise (counts/s)',
-                    split_by=split_by)
-        # SNR is a ratio, so the flux-scale gap between instruments cancels out - but
-        # WFPC2 F606W's true SNR is itself far lower than ACS F555W's (much noisier
-        # detector/shorter exposures), so it still needs its own colourbar or its
-        # panels wash out under ACS's much higher peak SNR.
+                    os.path.join(out_dir, f'{group_name}_noise.png'), 'noise (counts/s)')
         plot_mosaic(entries, snrs, 'label',
-                    os.path.join(out_dir, f'{group_name}_snr.png'), 'signal / noise',
-                    split_by=split_by)
+                    os.path.join(out_dir, f'{group_name}_snr.png'), 'signal / noise')
 
 
 if __name__ == '__main__':
