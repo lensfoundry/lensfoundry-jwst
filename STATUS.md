@@ -26,6 +26,8 @@ COWLS prime/multi_galaxy categories split into prime/multi_galaxy/limited/comple
 - **Every lens has a primary band chosen by eye** (`best_band_visual`; B1938+666 F115W, both SPT
   lenses F444W, every COWLS lens). Every band of every lens has a contaminant mask, and every
   lens except COSJ095920+015851 (deliberately) has image positions.
+- **QC grids exist for every sample** (`data/qc/<sample>/`, 2026-11-27): signal/noise/S/N per
+  filter (`make_qc_grids.py`) plus a PSF kernel grid per filter (`make_psf_grids.py`).
 
 ## Open decisions on individual lenses
 
@@ -73,6 +75,7 @@ These are judgement calls, recorded with the evidence so far.
    - tweakreg offsets recorded for the SPT and B1938+666 bands, which need an Image3 re-run.
 4. **Code never run on JWST data:** `make_arc_masks.py` (expect small breakages) and
    `detect_arcs.py` (a stub).
-5. **The HST sibling repo** has the PSF biases that were fixed here: the block-summed ePSF, the
-   galaxy gate against the wrong reference, and the over-wide pedestal (AGENTS.md *PSF*,
-   findings 1, 2 and 5). Port the fixes there.
+5. **The HST sibling repo ported these PSF fixes on 2026-11-03–05** (its
+   `worktree-psf-point-sampling` campaign: point-sampled ePSF, the model-referenced star gate,
+   the sky-residual pedestal, plus its own hybrid model-core/empirical-wing kernel). Its
+   AGENTS.md *PSF* section is the current record.

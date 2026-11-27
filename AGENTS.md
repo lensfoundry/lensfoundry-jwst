@@ -1267,13 +1267,16 @@ always answers `stamp<S>` for the lens's modelling size). The semantics are unch
   and, unless `block=False`, opens its window and blocks INSIDE `__init__`. A test needs
   `backend='Agg', block=False` and no `start()`, or it opens a real window and hangs.
 - `make_qc_grids.py` is the HST `make_mosaics.py`, renamed because "mosaic" here means the
-  Image3 product; it writes `data/qc/<sample>/`.
+  Image3 product; it writes `data/qc/<sample>/` (tracked). `make_psf_grids.py` is its PSF
+  sibling (the HST `make_psf_mosaics.py`): peak-normalised kernels on a log stretch, tagged
+  `mod`/`emp`. Categorised samples tile category by category with a C/L/MG/P panel tag. The
+  grids exist for every sample since 2026-11-27.
 
 **First JWST use: B1938+666, 2026-10-04**, with the HST-port GUIs (before the native-Scribbler
 rewrite). `make_positions.py` marked A and B on F277W and broadcast them to F115W;
 `make_masks.py` drew the contaminant masks (F115W 27 515 px, F277W 6 854 px, provenance in
 `info/provenance/lens_masks.json`); `make_dataset_subplots.py` rendered both bands. `make_arc_masks.py` has
-still never run on a JWST stamp (`make_qc_grids.py` first ran 2026-11-02, cleanly): expect small breakages (header cards,
+still never run on a JWST stamp: expect small breakages (header cards,
 the `--pass` plumbing) on first use and fix them in place. The native-Scribbler rewrite was
 verified headless first (`backend='Agg'`, synthetic stamps, strokes injected through
 `add_circle_to_scribble`). It has been used for real since, on all the COWLS masks.
@@ -1344,8 +1347,7 @@ Exercised 2026-10-31: the injected tier as the shipped PSF on all 80 bands, `--m
 `--pool` as a check, and `psf_star_check.py` (three passes over all 80 bands, `--calibrate`,
 `--error-maps`).
 
-Not yet exercised: `make_arc_masks.py`, `--tweakreg gaia`. (`make_qc_grids.py` ran on
-`cowls-mahler` F444W on 2026-11-02 to test the category layout; its output was not kept.) Stubs: `detect_arcs.py`.
+Not yet exercised: `make_arc_masks.py`, `--tweakreg gaia`. Stubs: `detect_arcs.py`.
 Exercised since: `measure_corr_factor.py` (12 stamps, 2026-10-04), `--start rate` and
 `--flicker-by-channel` (SPT0418-47 F150W, 2026-10-02), `destripe_nircam.py`, and
 `make_masks.py`, `make_positions.py` and `make_dataset_subplots.py` on B1938+666 (2026-10-04,
