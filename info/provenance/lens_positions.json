@@ -299,6 +299,85 @@
                         "band_tie_method": "field sources"
                     }
                 ]
+            },
+            "F150W": {
+                "n_positions": 4,
+                "positions_arcsec": [
+                    [
+                        0.525,
+                        0.465
+                    ],
+                    [
+                        -0.735,
+                        0.075
+                    ],
+                    [
+                        -0.405,
+                        -0.615
+                    ],
+                    [
+                        0.165,
+                        -0.705
+                    ]
+                ],
+                "marked_filt": "F150W",
+                "marked_prefix": "stamp12",
+                "drizzle_pass": "single",
+                "pixel_scale_arcsec": 0.03,
+                "snap_radius_px": 1,
+                "snap_moved_px_max": 1.14,
+                "snap_moved_px_mean": 0.95,
+                "broadcast": "sky (WCS pixel->world->pixel per band)",
+                "display": "S/N, as-observed + isophote-subtracted (contaminants blanked)",
+                "display_mask_center_arcsec": null,
+                "display_vmax_value": null,
+                "display_subtract": "isophote",
+                "display_subtract_radial": false,
+                "display_side_by_side": true,
+                "display_hidden_contaminant_px": 32998,
+                "n_positions_on_contaminant": 0,
+                "broadcast_to": [
+                    {
+                        "filt": "F115W",
+                        "prefix": "stamp12",
+                        "reprojection_shift_mas": 0.0,
+                        "band_tie_mas": 5.0,
+                        "band_tie_px": 0.165,
+                        "band_tie_scatter_mas": 10.8,
+                        "band_tie_n_sources": 3,
+                        "band_tie_method": "field sources"
+                    },
+                    {
+                        "filt": "F150W",
+                        "prefix": "stamp12",
+                        "reprojection_shift_mas": 0.0,
+                        "band_tie_mas": null,
+                        "band_tie_px": null,
+                        "band_tie_scatter_mas": null,
+                        "band_tie_n_sources": null,
+                        "band_tie_method": null
+                    },
+                    {
+                        "filt": "F277W",
+                        "prefix": "stamp12",
+                        "reprojection_shift_mas": 0.0,
+                        "band_tie_mas": 3.8,
+                        "band_tie_px": 0.063,
+                        "band_tie_scatter_mas": 15.1,
+                        "band_tie_n_sources": 5,
+                        "band_tie_method": "field sources"
+                    },
+                    {
+                        "filt": "F444W",
+                        "prefix": "stamp12",
+                        "reprojection_shift_mas": 0.0,
+                        "band_tie_mas": 14.4,
+                        "band_tie_px": 0.241,
+                        "band_tie_scatter_mas": 17.7,
+                        "band_tie_n_sources": 4,
+                        "band_tie_method": "field sources"
+                    }
+                ]
             }
         },
         "COSJ095950+022057": {
