@@ -1269,7 +1269,9 @@ always answers `stamp<S>` for the lens's modelling size). The semantics are unch
 - `make_qc_grids.py` is the HST `make_mosaics.py`, renamed because "mosaic" here means the
   Image3 product; it writes `data/qc/<sample>/` (tracked). `make_psf_grids.py` is its PSF
   sibling (the HST `make_psf_mosaics.py`): peak-normalised kernels on a log stretch, tagged
-  `mod`/`emp`. Categorised samples tile category by category with a C/L/MG/P panel tag. The
+  `mod`/`emp`. Categorised samples tile category by category with a C/L/MG/P panel tag, and
+  every panel carries its camera bottom-right (NIRCam SW/LW; 2026-11-28, the HST convention:
+  a filter can sit on different cameras within a sample). The
   grids exist for every sample since 2026-11-27.
 
 **First JWST use: B1938+666, 2026-10-04**, with the HST-port GUIs (before the native-Scribbler
