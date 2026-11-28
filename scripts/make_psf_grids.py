@@ -30,10 +30,11 @@ from astropy.visualization import ImageNormalize, LogStretch
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import info_json
 import lens_samples
 import mosaic_groups
 import stamp_paths
-from make_qc_grids import plot_mosaic
+from make_qc_grids import plot_mosaic, camera_tag
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -58,6 +59,7 @@ def build_group(stamps_dir, precedence):
     category-then-lens order as make_qc_grids.build_group."""
     entries, arrays = [], []
     root, sample = os.path.split(os.path.normpath(stamps_dir))
+    instrument = info_json.load(info_json.path(ws_path, 'lens_instrument.json'))
     lens_dirs = sorted({os.path.dirname(d) for d in stamp_paths.band_dirs(root, sample)},
                        key=lambda d: (os.path.dirname(d), os.path.basename(d)))
     for lens_dir in lens_dirs:
@@ -78,7 +80,7 @@ def build_group(stamps_dir, precedence):
             if peak > 0:
                 data = data / peak
             entries.append({'lens': lens, 'label': f'{lens} {method_tag(method)}',
-                            'tag': cat_tag})
+                            'tag': cat_tag, 'cam': camera_tag(instrument, sample, lens, filt)})
             arrays.append(data)
             break
     return entries, arrays

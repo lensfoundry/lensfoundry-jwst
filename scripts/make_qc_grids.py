@@ -47,6 +47,7 @@ ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import info_json
 import lens_samples as mast_target_names
 import mosaic_groups
 import stamp_paths
@@ -86,15 +87,18 @@ def find_stamp_pair(filt_dir):
 
 
 def build_group(stamps_dir, precedence):
-    """Entries for one grid, as (lens, label, sci_path, noise_path, group, tag).
+    """Entries for one grid, as (lens, label, sci_path, noise_path, group, tag, cam).
     `precedence` is a list of filter-dir names tried in order per lens, so every lens
     contributes exactly one panel. `group` (the per-panel colourbar-split key) is only
     set for multi-filter groups, which NIRCam does not have. `tag` is the lens's
-    category initial (C/L/MG/P) for a categorised sample, else None.
+    category initial (C/L/MG/P) for a categorised sample, else None. `cam` is the
+    panel's compact camera tag (NIRCam SW / NIRCam LW) - it goes per stamp, like the
+    HST repo's mosaics, where a filter can sit on different cameras within a sample.
     Lenses tile category by category (alphabetical dir order), lens-alphabetical
     within one."""
     entries = []
     root, sample = os.path.split(os.path.normpath(stamps_dir))
+    instrument = info_json.load(info_json.path(ws_path, 'lens_instrument.json'))
     lens_dirs = sorted({os.path.dirname(d) for d in stamp_paths.band_dirs(root, sample)},
                        key=lambda d: (os.path.dirname(d), os.path.basename(d)))
     for lens_dir in lens_dirs:
@@ -110,10 +114,21 @@ def build_group(stamps_dir, precedence):
             sci, noise = find_stamp_pair(band_dir)
             if sci is None:
                 continue
-            label = lens
-            entries.append((lens, label, sci, noise, None, tag))
+            cam = camera_tag(instrument, sample, lens, filt)
+            entries.append((lens, lens, sci, noise, None, tag, cam))
             break
     return entries
+
+
+CAMERA_SHORT = {'NIRCAM/SW': 'NIRCam SW', 'NIRCAM/LW': 'NIRCam LW',
+                'ACS/WFC': 'ACS/WFC', 'WFPC2/WF3': 'WFPC2', 'WFPC2/PC': 'WFPC2',
+                'WFC3/IR': 'WFC3/IR', 'WFC3/UVIS': 'WFC3/UVIS'}
+
+
+def camera_tag(instrument, sample, lens, filt):
+    """The panel's compact camera label from lens_instrument.json, None if unrecorded."""
+    instr = (instrument.get(sample, {}).get(lens, {}) or {}).get(filt)
+    return CAMERA_SHORT.get(instr, instr) if instr else None
 
 
 def load_signal_noise_snr(sci_path, noise_path):
@@ -325,6 +340,14 @@ def plot_mosaic(entries, arrays, title_key, out_path, panel_label, split_by=None
                     color='white', fontsize=TITLE_FONTSIZE - 4,
                     path_effects=[pe.withStroke(linewidth=2.5, foreground='black')])
 
+        # The camera, bottom-right, as on the HST mosaics (a filter can sit on
+        # different cameras within a sample).
+        cam = entries[i].get('cam')
+        if cam:
+            ax.text(0.96, 0.03, cam, transform=ax.transAxes, ha='right', va='bottom',
+                    color='white', fontsize=TITLE_FONTSIZE - 4,
+                    path_effects=[pe.withStroke(linewidth=2.5, foreground='black')])
+
     fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005,
                         wspace=0.02, hspace=0.02)
 
@@ -426,12 +449,12 @@ def main():
             print(f"{group_name}: no stamps found under {stamps_dir}, skipping")
             continue
 
-        entries = [{'lens': lens, 'label': label, 'tag': tag}
-                   for lens, label, _, _, _, tag in entries_raw]
+        entries = [{'lens': lens, 'label': label, 'tag': tag, 'cam': cam}
+                   for lens, label, _, _, _, tag, cam in entries_raw]
         print(f"{group_name}: {len(entries)} lenses")
 
         signals, noises, snrs = [], [], []
-        for lens, label, sci_path, noise_path, group, tag in entries_raw:
+        for lens, label, sci_path, noise_path, group, tag, cam in entries_raw:
             sig, noi, snr = load_signal_noise_snr(sci_path, noise_path)
             signals.append(sig)
             noises.append(noi)
