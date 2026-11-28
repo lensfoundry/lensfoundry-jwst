@@ -312,9 +312,12 @@ def plot_mosaic(entries, arrays, title_key, out_path, panel_label, split_by=None
             spine.set_linewidth(1.2)
 
         label = entries[i][title_key]
-        ax.text(0.5, 0.97, label, transform=ax.transAxes, ha='center', va='top',
-                color='white', fontsize=TITLE_FONTSIZE,
-                path_effects=[pe.withStroke(linewidth=3, foreground='black')])
+        t = ax.text(0.5, 0.97, label, transform=ax.transAxes, ha='center', va='top',
+                    color='white', fontsize=TITLE_FONTSIZE,
+                    path_effects=[pe.withStroke(linewidth=3, foreground='black')])
+        # Long lens names (COWLS's 16-char IDs, + ' mod' on the PSF grids) overflow a
+        # 2.2-inch panel; shrink to fit inside it (floor TITLE_FONTSIZE - 5).
+        fit_label_width(fig, t, 2.2 * 0.92, min_fontsize=TITLE_FONTSIZE - 5)
 
         tag = entries[i].get('tag')
         if tag:
