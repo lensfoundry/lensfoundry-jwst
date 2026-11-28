@@ -187,27 +187,19 @@ def build_and_plot(lens, filt, sample, prefix, resolved, output_dir, check_noise
     sci_hdr = fits.getheader(sci_path)
     pixel_scales = pixel_scale_from_header(sci_hdr)
 
-    # NORTH UP (2026-11-02), like every figure in the repo. autolens draws row 0 at the top, and
-    # the stamps' row 0 is SOUTH, so its plot of the products as they are is North DOWN. Flipping
-    # its imshow origin would mirror its own overlays (contours, mask edge) against the image, so
-    # instead the four products are flipped top-to-bottom into a temporary dir and the dataset is
-    # built from those: everything autolens draws then agrees, North is up and East is left (the
-    # columns already run East -> West). Display only; the products themselves are untouched.
-    import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        flipped = {}
-        for comp in ('sci', 'noise', 'psf', 'mask'):
-            flipped[comp] = os.path.join(tmp, f'{comp}.fits')
-            fits.writeto(flipped[comp], np.flipud(fits.getdata(resolved[comp])),
-                         fits.getheader(resolved[comp]))
-        dataset = al.Imaging.from_fits(
-            pixel_scales=pixel_scales,
-            data_path=flipped['sci'],
-            noise_map_path=flipped['noise'],
-            psf_path=flipped['psf'],
-            check_noise_map=check_noise_map,
-        )
-        mask = al.Mask2D.from_fits(file_path=flipped['mask'], pixel_scales=pixel_scales)
+    # NORTH DOWN, East left (2026-11-28, the merged-repos convention, display_look.ORIGIN):
+    # autolens draws row 0 at the top and the stamps' row 0 is SOUTH, so the products as they
+    # are plot North-down -- the one convention of both repos. (Until the merge this flipped
+    # the four products top-to-bottom into a temp dir to show North-up; the mask GUIs never
+    # flipped, and the mix bit mid-review.) Display only; the products are untouched.
+    dataset = al.Imaging.from_fits(
+        pixel_scales=pixel_scales,
+        data_path=resolved['sci'],
+        noise_map_path=resolved['noise'],
+        psf_path=resolved['psf'],
+        check_noise_map=check_noise_map,
+    )
+    mask = al.Mask2D.from_fits(file_path=resolved['mask'], pixel_scales=pixel_scales)
     frac_masked = float(np.asarray(mask).astype(bool).mean())
     dataset = dataset.apply_mask(mask=mask)
 

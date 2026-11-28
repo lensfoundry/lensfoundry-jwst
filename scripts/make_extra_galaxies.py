@@ -93,16 +93,17 @@ def process_lens(sample, lens, filt_dirs, requested_filt, force, search_box_size
     sci_path = stamp_paths.find_stamp(d, prefix, 'sci')
     hdr = fits.getheader(sci_path)
     ps = make_masks.pixel_scale_from_header(hdr)
-    sci = al.Array2D.from_fits(file_path=sci_path, pixel_scales=ps).native
-    base, _ = make_masks.load_display_base(d, prefix, 'snr', ps)
     mask_path = os.path.join(d, f'{prefix}_mask.fits')
     mask = np.asarray(fits.getdata(mask_path), dtype=bool) if os.path.exists(mask_path) else None
 
     print(f'\n{lens}  ({lens_samples.category(lens, sample) or "no category"})  marking on {band}')
     print('  DOUBLE-CLICK the centre of each EXTRA galaxy (not the main lens); Esc when done.')
-    sets, _ = make_positions.mark_positions_gui(
-        sci, ps, lens, band, search_box_size, display='snr', display_base=base,
-        subtract='isophote', side_by_side=True, contaminants=None,
+    # The merged (2026-11-28) positions GUI takes a list of load_band_panel_info dicts --
+    # one band here -- and the disc snap (snap_click); the old single-array call is gone.
+    info = make_positions.load_band_panel_info(lens, band, d, 'auto', 'snr', False)
+    sets, _clicked_filts, _moved = make_positions.mark_positions_gui(
+        [info], band, lens, search_box_size, subtract='isophote', side_by_side=True,
+        colour=False,
         prompt='DOUBLE-CLICK the centre of each EXTRA galaxy (not the main lens) on either panel; '
                'Esc (or close the window) when done')
     centres = [tuple(map(float, c)) for c in positions_io.flatten(sets)]

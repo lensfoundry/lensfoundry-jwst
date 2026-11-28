@@ -1,5 +1,10 @@
 #!/usr/bin/env python
 """
+Merged 2026-11-28 across the HST and JWST repos: the file is identical in both. North is DOWN
+and East LEFT in the GUI and the QC PNG (display_look.ORIGIN; the JWST side drew its QC PNG
+North-up until the merge). The JWST repo's detect_arcs is a placeholder -- 'auto' proposals
+there degrade to the other sources with a note.
+
 Interactive GUI ARC mask-making: paint the arcs / multiple images, keep only those.
 
 The second of the two hand-drawn mask tools, and the OPPOSITE polarity to `make_masks.py`:
@@ -33,16 +38,18 @@ quadrupole residual; an arc partly self-subtracts at its own radius). Pass
 --no-subtract-radial to draw against the raw image.
 
 ALREADY-MARKED POSITIONS ARE SHOWN. Where `make_positions.py` has recorded
-stamp12_positions.json for the band, each marked image is marked with a '+' CROSS in
-the display (al.Scribbler's `positions=`) so the arc mask can be drawn around the same
-multiple images. A cross, not a ring: the other two annotations here are closed boundaries
-(the arc proposal's contour, the contaminant mask's edge of black 'x's), and a third closed
-shape read as one more region masked OUT. --no-show-positions turns it off.
+stamp12_positions.json for the band, each marked image is marked with a small '+' CROSS
+(al.Scribbler's `positions=`) so the arc mask can be drawn around the same multiple images.
+A cross, not a ring: the other two annotations here are closed boundaries (the arc proposal's
+contour, the contaminant mask's edge), and a third closed shape read as one more region
+masked OUT. --no-show-positions turns it off. The band's CONTAMINANT mask (make_masks.py's
+verdict) is shown as black 'x's along its edge (`mask_overlay=`), --no-show-contaminants
+turns that off. The window title lists what each marker means.
 
 YOU CORRECT A PROPOSAL, YOU DO NOT DRAW FROM SCRATCH (--propose-from, default 'auto').
 `scripts/detect_arcs.py` finds the arcs automatically -- a PSF-matched colour difference
 against the deflector (the source is blue, the deflector is red), thresholded inside the
-measured Auger+2009 Einstein radius -- and its region is OUTLINED over both panels for review.
+measured Einstein radius (info/catalogues/lens_einstein_radii.json) -- and its region is OUTLINED over both panels for review.
 You then add with the white brush ('1'), erase with the black one ('2'), and on closing the GUI choose
 [a]pply proposal+edits, keep only what you [d]rew, or [s]kip. It is the same review loop
 make_masks.py uses for cross-band mask proposals, and the same `confirm_proposal` code: the
@@ -72,10 +79,10 @@ outside-footprint pixels then default to 'not arc', which is the safe side -- re
 the inverted array would instead leave stamp-edge slivers unmasked.
 
 Usage:
-    uv run python scripts/make_arc_masks.py --sample slacs_gold             # best band per lens
+    uv run python scripts/make_arc_masks.py --sample slacs             # best band per lens
     uv run python scripts/make_arc_masks.py --lens J0330-0020               # one lens
     uv run python scripts/make_arc_masks.py --lens J0330-0020 --filt f606W  # force the band
-    uv run python scripts/make_arc_masks.py --sample slacs_gold --filt f606W  # 2nd band sweep
+    uv run python scripts/make_arc_masks.py --sample slacs --filt f606W  # 2nd band sweep
     uv run python scripts/make_arc_masks.py --lens J0330-0020 --propose-from detect,f814W
     uv run python scripts/make_arc_masks.py --lens J0330-0020 --detect-snr 3.0  # looser detect
     uv run python scripts/make_arc_masks.py --lens J0330-0020 --propose-from none  # blank
@@ -86,20 +93,26 @@ Usage:
 import argparse
 import os
 import sys
+import warnings
 
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
 
+warnings.filterwarnings('ignore', category=UserWarning, module='autonerves')
+
 import autolens as al
 import autolens.plot as aplt
-# The Scribbler's own display transforms, reused so the QC PNG shows what the GUI showed.
-from autogalaxy.gui.display_util import radial_median_subtract
-import display_look
+# A plain Figure, never pyplot, for the QC PNG: after al.Scribbler has run, pyplot is in
+# interactive mode (plt.ion), so a pyplot figure would flash up as a blank window.
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lens_samples as mast_target_names
+try:
+    import lens_samples as mast_target_names   # the JWST repo's profile module
+except ImportError:
+    import mast_target_names                   # the HST repo's
+import display_look
 import info_json
 import stamp_paths
 # Every display/tree/discovery/broadcast helper is make_masks'. This script contributes the
@@ -128,8 +141,14 @@ def _one_arc_source(filt_dirs, prefixes, display_filt, dst_wcs, dst_shape, lens,
                  stamp edge.
     """
     if source == 'detect':
-        region, components, maps = detect_arcs.propose(filt_dirs, prefixes, lens,
-                                                       **(detect_kw or {}))
+        try:
+            region, components, maps = detect_arcs.propose(filt_dirs, prefixes, lens,
+                                                           **(detect_kw or {}))
+        except NotImplementedError as exc:
+            # The JWST repo's detect_arcs is a placeholder (its lenses have RED sources, so
+            # the colour-sign detector needs re-deriving): degrade to the other sources.
+            print(f'  NOTE: detector unavailable here ({exc}); continuing without it')
+            return None, {}
         extra = {'detector_components': components,
                  'detector_bands': f"{maps['blue_filt']}-{maps['red_filt']}",
                  'detector_theta_e_arcsec': round(maps['theta_e'], 3),
@@ -191,7 +210,8 @@ def find_arc_proposal(filt_dirs, prefixes, display_filt, display_hdr, lens, prop
     after it gets the detector plus your own reviewed region, with the per-source breakdown
     printed so you can see which part came from where.
     """
-    sources = resolve_arc_sources(filt_dirs, display_filt, propose_from, force=force, lens=lens)
+    sources = resolve_arc_sources(filt_dirs, display_filt, propose_from, force=force,
+                                  lens=lens, sample=sample)
     if not sources:
         return None, None, {}
     dst_wcs = WCS(display_hdr).celestial
@@ -237,32 +257,64 @@ def load_positions(stamp_dir, prefix):
         return []
 
 
-def save_arc_qc_png(stamp_dir, prefix, arc_bool, pixel_scales, out_path, lens, filt):
+def contaminant_overlay(mask_bool, pixel_scales):
+    """The CONTAMINANT mask (`stamp12_mask.fits`, what make_masks.py excludes) as the
+    `al.Mask2D` to hand to al.Scribbler's `mask_overlay=`, which scatters black 'x's along
+    its edge on every panel.
+
+    Why it is shown: painting arcs and painting contaminants are opposite jobs, and the thing
+    most likely to be mistaken for a lensed image is a neighbour or field source that has
+    ALREADY been judged a contaminant on this very band. Showing that verdict while you paint
+    means you are not re-deciding it from memory. The interior is deliberately NOT filled --
+    the same call `make_masks.py` made and recorded: blanking a region hides the very pixels
+    you are judging it against. Display only; the Scribbler returns brush positions, so
+    nothing here can enter the saved mask.
+
+    INVERTED ON PURPOSE. The Scribbler draws the edge of the overlay's UNMASKED region
+    (`Mask2D.derive_grid.edge`). Passed as-is, a contaminant mask's unmasked region is the
+    whole rest of the stamp, so its edge is the stamp border -- ~950 'x's framing a 240 px
+    stamp -- plus the ring of sky pixels just outside each contaminant. Inverting makes the
+    contaminants themselves the unmasked region, so the 'x's sit on each contaminant's own
+    boundary pixels (verified: every marker lands on a contaminant pixel, none on the frame)
+    -- the same inner boundary the old dashed outline traced. The window legend's "edge of
+    the overlaid mask (masked-out region)" still describes exactly those pixels.
+    """
+    return al.Mask2D(mask=~np.asarray(mask_bool, dtype=bool), pixel_scales=pixel_scales)
+
+
+def save_arc_qc_png(stamp_dir, prefix, arc_bool, pixel_scales, out_path, lens, filt,
+                    stretch='asinh', vmin_percent=0.5, vmax_percent=99.5, asinh_a=0.1):
     """QC overlay: the arc region outlined over the band's own (radial-subtracted) image.
 
-    Written per band, so a broadcast can be checked where it actually matters -- the f160W
-    regrid (0.06"/px), where an array-index copy would land the region ~20px off. Shown
-    exactly as the GUI's left panel is (radial_median_subtract on the display_look stretch and
-    colormap), so the PNG shows what was drawn on.
+    Written per band, so a broadcast can be checked where it actually matters -- a regridded
+    band, where an array-index copy would land the region off the sky. Shown exactly as the
+    GUI's left panel is (radial_median_subtract on the display_look stretch and colormap), so
+    the PNG shows what was drawn on. North DOWN, East left (display_look.ORIGIN), the one
+    convention of both repos since 2026-11-27.
     """
     base, _ = make_masks.load_display_base(stamp_dir, prefix, 'snr', pixel_scales)
-    a = display_look.normalised(radial_median_subtract(np.asarray(base, dtype=float)))
+    disp = make_masks.stretched_display(make_masks.radial_median_subtract(base), pixel_scales,
+                                        stretch=stretch, vmin_percent=vmin_percent,
+                                        vmax_percent=vmax_percent, asinh_a=asinh_a)
+    a = np.asarray(disp.native)
     hw = int(a.shape[1] / 2) * pixel_scales
-    # North up, East left (2026-11-02), as every figure in the repo: rows run South -> North and
-    # columns East -> West, so origin='lower' with East positive to the LEFT. The SAME origin is
-    # REQUIRED on the contour, or the outline is drawn vertically mirrored -- a QC image that
-    # looks fine and checks nothing (verified).
-    ext = [hw, -hw, -hw, hw]
+    ext = [-hw, hw, -hw, hw]
+    # origin='upper' is REQUIRED on the contour too: with an extent, imshow draws row 0 at the
+    # top but contour defaults to row 0 at the BOTTOM, so without it the outline is drawn
+    # vertically mirrored -- a QC image that looks fine and checks nothing (verified).
     # A plain Figure, never pyplot: after al.Scribbler has run, pyplot is in interactive mode
     # (plt.ion), so a pyplot figure would flash up as a blank window (2026-11-02).
     from matplotlib.figure import Figure
+    from matplotlib import patheffects
     fig = Figure(figsize=(7, 7))
     ax = fig.subplots()
-    ax.imshow(a, cmap=display_look.CMAP, vmin=0.0, vmax=1.0, extent=ext, origin='lower')
-    ax.contour(np.asarray(arc_bool, dtype=float), levels=[0.5], colors='white',
-               linewidths=1.2, extent=ext, origin='lower')
-    ax.set_title(f'{lens}  {filt}  --  arc mask region (white outline)')
-    ax.set_xlabel('arcsec East'); ax.set_ylabel('arcsec North')
+    ax.imshow(a, cmap=display_look.CMAP, vmin=0.0, vmax=1.0, extent=ext,
+              origin=display_look.ORIGIN)
+    cs = ax.contour(np.asarray(arc_bool, dtype=float), levels=[0.5], colors='white',
+                    linewidths=1.2, extent=ext, origin=display_look.ORIGIN)
+    cs.set(path_effects=[patheffects.withStroke(linewidth=2.6, foreground='black')])
+    ax.set_title(f'{lens}  {filt}  --  arc mask region (white outline), North down East left')
+    ax.set_xlabel('arcsec (West to the right)'); ax.set_ylabel('arcsec')
     fig.tight_layout()
     fig.savefig(out_path, dpi=110)
 
@@ -282,30 +334,27 @@ def write_arc_mask(arc_bool, pixel_scales, path):
 
 
 def process_lens_arc_mask(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
-                          broadcast, brush_radius, brush_width, display, subtract_radial,
-                          side_by_side, show_positions, cross_size_px=None,
-                          propose_from='auto', detect_kw=None, show_contaminants=True):
+                          broadcast, brush_radius, brush_width, display, stretch,
+                          vmin_percent, vmax_percent, asinh_a, subtract_radial,
+                          side_by_side, show_positions, cross_size_px,
+                          propose_from='auto', detect_kw=None, show_contaminants=True,
+                          colour=True):
     """Draw the arc mask once for one lens, on its best/forced band only unless
     `broadcast` is set (then also WCS-reprojected to the lens's other bands). Mirrors
     make_masks.process_lens_mask; differs only in polarity, product name, and the arc-specific
-    display (radial subtraction, position crosses, contaminant-mask edge -- all al.Scribbler's
-    own `subtract_radial=` / `positions=` / `mask_overlay=`). Returns True if a mask was written.
+    display (radial subtraction + position crosses + contaminant edge). Returns True if a
+    mask was written.
 
     `propose_from` ('detect' by default) starts the draw from a REVIEWED PROPOSAL rather than
     a blank canvas: the proposed arc region is outlined on every panel, you correct it with
     the white (add) / black (erase) brushes, and on closing the GUI you apply, reject or skip.
     'none' restores the from-scratch draw.
 
-    `show_contaminants` passes this band's `stamp12_mask.fits` as the Scribbler's
-    `mask_overlay`, whose edge it scatters as black 'x's. Why: painting arcs and painting
-    contaminants are opposite jobs, and the thing most likely to be mistaken for a lensed
-    image is a neighbour ALREADY judged a contaminant on this very band -- showing that
-    verdict while you paint means you are not re-deciding it from memory. The edge is
-    autoarray's `derive_grid.edge` (unmasked pixels bordering masked ones), so expect the
-    'x's to also run along the stamp border; the interior is deliberately not filled.
+    `stretch`, `vmin_percent`, `vmax_percent`, `asinh_a` only render the QC PNG
+    (save_arc_qc_png); the GUI uses al.Scribbler's own arcsinh stretch.
     """
     filts = sorted(filt_dirs)
-    display_filt = make_masks.pick_display_filt(filts, requested_filt, lens, sample)
+    display_filt = make_masks.pick_display_filt(filts, requested_filt, lens=lens, sample=sample)
     if display_filt is None:
         print(f"{lens}: requested --filt {requested_filt} not present "
               f"(have {', '.join(filts)}), skipping")
@@ -324,11 +373,13 @@ def process_lens_arc_mask(lens, filt_dirs, sample, requested_filt, drizzle_pass,
         return False
 
     display_hdr = fits.getheader(stamp_paths.find_stamp(display_dir, display_prefix, 'sci'))
+    display_ps = make_masks.pixel_scale_from_header(display_hdr)
+
     positions = load_positions(display_dir, display_prefix) if show_positions else []
     if positions:
-        print(f"  {len(positions)} marked position(s) crossed in the display "
+        print(f"  {len(positions)} marked position(s) shown as '+' crosses "
               f"(from {display_prefix}_positions.json)")
-    mask_overlay = None
+    contaminants = mask_overlay = None
     if show_contaminants:
         cont_path = os.path.join(display_dir, f'{display_prefix}_mask.fits')
         if os.path.exists(cont_path):
@@ -337,12 +388,12 @@ def process_lens_arc_mask(lens, filt_dirs, sample, requested_filt, drizzle_pass,
                 print(f"  {int(contaminants.sum())}px contaminant-masked on this band "
                       f"(edge shown as black x's; make_masks.py's verdict, and the detector "
                       f"already excluded them)")
-                mask_overlay = al.Mask2D(
-                    mask=contaminants,
-                    pixel_scales=make_masks.pixel_scale_from_header(display_hdr))
+                mask_overlay = contaminant_overlay(contaminants, display_ps)
+            else:
+                contaminants = None
         else:
             print(f"  NOTE: no {display_prefix}_mask.fits on this band -- no contaminant "
-                  f"outline to show (draw one with make_masks.py first if you want it)")
+                  f"edge to show (draw one with make_masks.py first if you want it)")
 
     prefixes = {f: make_masks.find_prefix(d, drizzle_pass) for f, d in filt_dirs.items()}
     proposal_from = proposal = None
@@ -373,27 +424,28 @@ def process_lens_arc_mask(lens, filt_dirs, sample, requested_filt, drizzle_pass,
         "  Scribbler GUI: paint ONLY the arcs / multiple images of the source.",
         "    Everything you do NOT paint is masked OUT (the deflector included) -- this is",
         "    the OPPOSITE polarity to make_masks.py, which paints what to remove.",
-        "    keys '1' = WHITE brush, paint arc   |   '2' = BLACK brush, un-paint (erase)",
     ]
     title = f"{lens} {display_filt}: paint the ARCS to KEEP (everything unpainted is masked out)"
-    if proposal is not None:
-        title += f", reviewing the {proposal_from} arc region"
-    (reviewed, painted, erased, src_ps, src_hdr, brush_width, start_radius,
+    if proposal_from:
+        title += f"  --  reviewing the {proposal_from} arc region"
+    (scribbler, src_ps, src_hdr, brush_width, start_radius,
      source_label) = make_masks.draw_mask_gui(
-        display_dir, display_prefix, lens, display_filt, brush_radius, brush_width,
-        display, subtract_radial=subtract_radial, side_by_side=side_by_side,
+        display_dir, display_prefix, lens, display_filt, brush_radius, brush_width, display,
+        subtract_radial=subtract_radial, side_by_side=side_by_side,
         prompt=prompt, proposal=proposal,
         proposal_label=(f'{proposal_from} arc region' if proposal_from else None),
         positions=positions, position_marker_size=cross_size_px, mask_overlay=mask_overlay,
-        title=title)
+        title=title,
+        colour_bands=(make_masks.load_colour_bands(filt_dirs, drizzle_pass)
+                      if colour and len(filt_dirs) > 1 else None))
 
     # painted = the arcs to KEEP; the black brush trims an over-painted stroke back off it.
-    # `reviewed` is al.Scribbler.mask_from(): (proposal | painted) & ~erased.
+    # reviewed = scribbler.mask_from() = (proposal | painted) & ~erased
+    painted, erased, drawn_only, reviewed = make_masks.scribbles_from(scribbler)
     n_add, n_erase = int(painted.sum()), int(erased.sum())
     if proposal is None:
-        arc_region, source_tag = reviewed, 'drawn'
+        arc_region, source_tag = drawn_only, 'drawn'
     else:
-        drawn_only = painted & ~erased          # the [d] outcome: the proposal rejected outright
         choice = make_masks.confirm_proposal(lens, display_filt, proposal_from,
                                              int(proposal.sum()), n_add, n_erase,
                                              int(reviewed.sum()), int(drawn_only.sum()))
@@ -430,21 +482,25 @@ def process_lens_arc_mask(lens, filt_dirs, sample, requested_filt, drizzle_pass,
         mask_path = os.path.join(stamp_dir, f'{prefix}_{ARC_SUFFIX}.fits')
         write_arc_mask(band_arc, band_ps, mask_path)
         save_arc_qc_png(stamp_dir, prefix, band_arc, band_ps,
-                        os.path.join(stamp_dir, f'{prefix}_{ARC_SUFFIX}.png'), lens, filt)
+                        os.path.join(stamp_dir, f'{prefix}_{ARC_SUFFIX}.png'), lens, filt,
+                        stretch=stretch, vmin_percent=vmin_percent,
+                        vmax_percent=vmax_percent, asinh_a=asinh_a)
         n_arc = int(np.asarray(band_arc).sum())
         print(f"  wrote {mask_path}  ({source_tag if is_draw else f'reprojected<-{display_filt}'}, "
               f"{n_arc}px in the arc region, everything else masked out)")
         entry = {
             'prefix': prefix,
-            'drizzle_pass': 'single',
+            'drizzle_pass': make_masks.stamp_pass_of(stamp_dir, prefix) or 'single',
             'pixel_scale_arcsec': round(band_ps, 6),
             'display': source_label,
             # Which reduction the stamp was drawn on, from its own header (stamp_paths.py).
-            'variant': str(band_hdr.get('REDUCVAR', 'standard')),
+            'bcfill': bool(band_hdr.get('BCFILL', False)),
             'source': source_tag if is_draw else f'reprojected_from_{display_filt}',
             'n_arc_px': n_arc,
             'polarity': 'saved True=excluded (al.Mask2D); ~mask = arc region',
         }
+        if band_hdr.get('REDUCVAR'):            # the JWST repo's variant card
+            entry['variant'] = str(band_hdr['REDUCVAR'])
         if is_draw:
             entry['brush_width'] = round(brush_width, 6)
             entry['brush_radius_px'] = start_radius
@@ -467,13 +523,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--sample', type=mast_target_names.sample_arg, default=None,
-                   help='sample subdirectory of data/stamps/ (default: the sample --lens is in, '
-                        f'else {mast_target_names.DEFAULT_SAMPLE})')
+                   help='sample subdirectory of data/stamps/. Default: with --lens, the '
+                        'lens\'s own sample (each lens is in exactly one); without --lens, '
+                        f'{mast_target_names.DEFAULT_SAMPLE}')
     p.add_argument('--lens', default=None,
-                   help='restrict to one lens; default every lens with stamps in --sample')
+                   help='restrict to one lens (no --sample needed -- it is resolved from '
+                        'the roster); default every lens with stamps in --sample')
     p.add_argument('--filt', default=None,
                    help='force which band you DRAW on (e.g. f606W); default the best available '
-                        'band per lens (f814W>f606W>f555W>f160W>...). Only that band gets an '
+                        'band per lens (f475X>f814W>f606W>f555W>f160W>...). Only that band gets an '
                         'arc mask unless --broadcast is passed')
     p.add_argument('--broadcast', action=argparse.BooleanOptionalAction, default=False,
                    help="ALSO write the arc mask to the lens's other bands, WCS-reprojected "
@@ -484,12 +542,12 @@ def main():
     p.add_argument('--pass', dest='drizzle_pass', choices=['auto', 'cr', 'nocrrej'],
                    default='auto',
                    help="which stamp pass to mask, matching make_masks.py/make_stamps.py: "
-                        "accepted for symmetry with the HST repo; JWST has a single "
-                        "drizzle pass, so it changes nothing")
+                        "'auto' (default) uses the band's science stamp (stamp<S>_*: the CR pass, "
+                        "or the no-CR pass where none exists, F160W); 'cr'/'nocrrej' ask for one pass")
     p.add_argument('--size', type=float, default=None,
-                   help=f'stamp tree to draw arc masks for (default '
-                        f'{stamp_paths.DEFAULT_SIZE:g}", data/stamps/ -- the git-tracked '
-                        'tree; like every hand-drawn product these are non-regenerable)')
+                   help='stamp size in arcsec (default: each lens\'s modelling size, its stamp_size in '
+                        'info/samples/lens_samples.json, else 12"). Only modelling-size stamps are '
+                        'tracked, so another size is skipped unless --include-ignored')
     p.add_argument('--force', action='store_true', default=False,
                    help='redraw an arc mask that already exists (default: skip it)')
     p.add_argument('--brush-radius', type=int, default=4,
@@ -501,9 +559,17 @@ def main():
     p.add_argument('--display', choices=['snr', 'sci'], default='snr',
                    help="image to scribble on: 'snr' (default) = signal/noise, which tracks "
                         "statistical significance given the non-uniform noise map; 'sci' = raw "
-                        "signal. Choice does not affect the saved mask. The display stretch is "
-                        "al.Scribbler's own arcsinh; the former --stretch/--asinh-a/"
-                        '--vmin-percent/--vmax-percent knobs were dropped with it (2026-10-08)')
+                        'signal. Choice does not affect the saved mask')
+    p.add_argument('--stretch', choices=list(make_masks._STRETCHES), default='asinh',
+                   help='intensity stretch for the QC PNG (stamp12_mask_arcs.png) ONLY; '
+                        "the GUI uses al.Scribbler's own arcsinh stretch (default asinh)")
+    p.add_argument('--asinh-a', type=float, default=0.1,
+                   help='asinh softening for the QC PNG (smaller = stronger stretch; '
+                        '--stretch asinh only)')
+    p.add_argument('--vmin-percent', type=float, default=0.5,
+                   help='lower clip percentile for the QC PNG stretch (default 0.5)')
+    p.add_argument('--vmax-percent', type=float, default=99.5,
+                   help='upper clip percentile for the QC PNG stretch (default 99.5)')
     p.add_argument('--subtract-radial', action=argparse.BooleanOptionalAction, default=True,
                    help="subtract the deflector's azimuthally-averaged radial profile from the "
                         'DISPLAYED image (DEFAULT ON here -- the arcs are this mask\'s subject '
@@ -515,20 +581,26 @@ def main():
                         'The subtracted panel is where the arcs are visible; the as-observed '
                         'one is where their real extent against the galaxy envelope is '
                         '(default on)')
+    p.add_argument('--colour', action=argparse.BooleanOptionalAction, default=True,
+                   help='show a COLOUR-INDEX panel in the window (default on, 2026-11-25; '
+                        'inactive for single-band lenses): log10(bluest/reddest band vs the '
+                        "deflector's own ratio, PSF-matched) -- blue = bluer than the "
+                        'deflector. Reference only -- paint on the data panels. '
+                        '--no-colour disables')
     p.add_argument('--show-positions', action=argparse.BooleanOptionalAction, default=True,
-                   help='mark the images already marked by make_positions.py with a black-'
-                        "on-white '+' cross in the display (al.Scribbler positions=), as a "
-                        'guide for where the multiple images are (default on; silently '
-                        'inactive for a band with no positions file)')
+                   help="mark the images already marked by make_positions.py with a '+' "
+                        "cross in the display (al.Scribbler's positions=), as a guide for "
+                        'where the multiple images are (default on; silently inactive for a '
+                        'band with no positions file)')
     p.add_argument('--cross-size', type=int, default=None,
-                   help='arm length in pixels of those position crosses (default: the '
-                        "Scribbler's own, 1.5%% of the shorter stamp side, at least 3 px)")
+                   help="arm length in pixels of those position crosses (default: the "
+                        "Scribbler's own, 1.5%% of the stamp's shorter side, at least 3 px)")
     p.add_argument('--show-contaminants', action=argparse.BooleanOptionalAction, default=True,
-                   help="show this band's CONTAMINANT mask (stamp12_mask.fits, what "
-                        "make_masks.py excludes) as the Scribbler's mask_overlay -- its edge "
-                        "scattered as black x's -- so a neighbour already judged a contaminant "
-                        'is not mistaken for a lensed image (default on; display only, '
-                        'silently inactive where no mask exists)')
+                   help="show the edge of this band's CONTAMINANT mask (stamp12_mask.fits, "
+                        "what make_masks.py excludes) as black x's (al.Scribbler's "
+                        'mask_overlay=), so a neighbour already judged a contaminant is not '
+                        'mistaken for a lensed image (default on; display only, silently '
+                        'inactive where no mask exists)')
     p.add_argument('--propose-from', default='auto',
                    help="where the arc region you review comes from. 'auto' (default) = the "
                         "automatic colour detector (scripts/detect_arcs.py) PLUS the "
@@ -537,8 +609,8 @@ def main():
                         "alone and every band after it starts from the detector plus your own "
                         "reviewed work. Also takes an explicit comma-separated list "
                         "('detect,f814W', 'f814W'), a single band, or 'none' for a blank "
-                        "canvas. You then add ('1', white) / erase ('2', black) and choose "
-                        'to apply, reject or skip on closing the GUI')
+                        'canvas. You then add (white brush, key 1) / erase (black brush, key '
+                        '2) and choose to apply, reject or skip on closing the GUI')
     for name, val in detect_arcs.DEFAULTS.items():
         p.add_argument(f'--detect-{name.replace("_", "-")}', dest=f'detect_{name}',
                        type=type(val), default=val,
@@ -546,7 +618,7 @@ def main():
     p.add_argument('--include-ignored', action='store_true', default=False,
                    help='also offer bands whose stamp directory is GITIGNORED. Off by '
                         'default: such a band is not a science product (the three 420 s '
-                        'SLACS SNAP f814W diagnostics are why the rule exists), and hand-drawn '
+                        'SLACS SNAP f814W diagnostics, since deleted, are why the rule exists), and hand-drawn '
                         'work written there is non-regenerable and invisible to every clone. '
                         'Use only to work on a diagnostic deliberately.')
     a = p.parse_args()
@@ -577,10 +649,11 @@ def main():
     for lens in sorted(lens_filts):
         if process_lens_arc_mask(lens, lens_filts[lens], a.sample, a.filt, a.drizzle_pass,
                                  a.force, a.broadcast, a.brush_radius, a.brush_width,
-                                 a.display, a.subtract_radial, a.side_by_side,
+                                 a.display, a.stretch, a.vmin_percent, a.vmax_percent,
+                                 a.asinh_a, a.subtract_radial, a.side_by_side,
                                  a.show_positions, a.cross_size,
                                  propose_from=a.propose_from, detect_kw=detect_kw,
-                                 show_contaminants=a.show_contaminants):
+                                 show_contaminants=a.show_contaminants, colour=a.colour):
             made += 1
         else:
             skipped += 1

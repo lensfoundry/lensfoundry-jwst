@@ -1077,6 +1077,37 @@ COWLS's PSFs from 2026-10-30 to 2026-10-31; it now writes only
 - `--output` is a true scratch mode (until 2026-10-30 it still overwrote the band's `psf.fits` and
   `lens_psf.json` record).
 
+## The 2026-11-28 GUI merge with the HST repo
+
+The GUI stack and its support modules are now BYTE-IDENTICAL files in both repos
+(`cmp`-verified): `make_masks.py`, `make_arc_masks.py`, `make_positions.py`,
+`choose_best_band.py`, `choose_primary_band.py`, `make_band_overview.py`, `display_look.py`,
+`isophote_model.py`, `info_json.py`, `positions_io.py`. The repo profile is the single import
+seam (a try/except: `import lens_samples as mast_target_names` here, else
+`import mast_target_names` in the HST repo); the stamp layout and variants stay each repo's
+own `stamp_paths.py` (this repo's gained `lens_dir`, `stamp_pass` (None — no CR pass concept
+here) and `fetch_hint` (None — stamps are git-tracked here) so the merged files resolve them).
+**Edit one and copy to the other — never let them drift.** The per-file verdicts behind the
+merge: the HST repo's 2026-11-27 divergence inventory (internal working notes, not published).
+
+What this repo GAINED in the merge (the HST repo's 2026-11 work): the all-bands positions GUI
+(every band a column, click any panel, the position stored in the marked band's frame through
+the WCS), the colour-index column (PSF-matched, bluer-than-the-deflector on RdBu), the zoom
+switch, the screen-capped window, the in-window colour panel of the mask GUIs, the split-visit
+propose-from rule, the reviewed/unreviewed best-band split with deferred re-rendering, and
+per-panel colourbars on the band overview. What it KEPT of its own (now in the shared files):
+`snap_click` (the disc snap — the HST repo's Clicker snap moved clicks further), `band_tie`
+(field sources, not the deflector), `background_renders` / `rerender_overviews` (detached
+end-of-run rendering), `SCRIBBLER` (the Scribbler cmap hook), the plain-`Figure` QC PNGs,
+`info_json`'s fcntl locking, and the isophote `refine_centre`/`fit_half_arcsec`/`step`/`maxit`
+knobs. The arc-mask contaminant overlay is the HST fix (the mask INVERTED so the markers land
+on each contaminant's own boundary — this repo's version scattered ~950 of them around the
+stamp border). `detect_arcs.py` stays a placeholder (its colour sign would flip for these red
+sources); `--propose-from auto` degrades to the other sources with a note.
+
+`make_extra_galaxies.py` calls the merged `make_positions.mark_positions_gui` (a one-band
+`bands` list); its call site was updated in place.
+
 ## Masks, arc masks, positions, QC (`make_masks.py`, `make_arc_masks.py`, `make_positions.py`, `make_dataset_subplots.py`, `make_qc_grids.py`)
 
 Verbatim ports of the HST scripts (2026-10-01) with three mechanical changes: the sample
@@ -1263,22 +1294,24 @@ always answers `stamp<S>` for the lens's modelling size). The semantics are unch
   (the stamp centre), labelled `lens core (fallback)` — which is only right when the stamp is
   centred on the lens. Recorded as `band_tie_{mas,px,scatter_mas,n_sources,method}` in
   `info/provenance/lens_positions.json`.
-- **Every GUI and QC plot is North up, East left (2026-11-02)**, like the band overview. Before
-  that the GUIs showed row 0 at the top, which is North down, a vertical mirror of the sky.
-  - Rows run South → North and columns East → West in every stamp.
-  - The Scribbler is built with `block=False`, its pixel y axis is set increasing upward
-    (`make_masks.north_up_pixels`), and then it is started.
-  - The positions panels invert their autoarray-y axis and label the ticks East/North
-    (`make_positions.north_up`). Clicks and saved positions are still autoarray (y, x).
-  - The arc-mask QC PNG draws with `origin='lower'`.
-  - The dataset subplot is drawn from top-to-bottom flipped copies of the four products: flipping
-    autolens's imshow origin would mirror its own overlays.
-  - None of this changes a saved mask or position.
-  - Quote offsets as ΔRA/ΔDec.
+- **Every GUI and QC plot is North DOWN, East left (since the 2026-11-28 GUI merge)** — the
+  HST repo's convention, adopted for both repos (the decision of 2026-11-27: one orientation
+  in everything, `display_look.ORIGIN = 'upper'`). **Before that this repo drew North UP**
+  (2026-11-02 to 2026-11-28), so a PNG older than the merge reads vertically mirrored against
+  a newer one. None of it ever changed a saved mask or position (the products are arrays and
+  sky coordinates; only the display flipped).
+  - Rows run South → North and columns East → West in every stamp, so with `origin='upper'`
+    (imshow's default, row 0 at the top) North appears at the BOTTOM.
+  - The `north_up_pixels` / `north_up` axis-flip helpers are GONE (they flipped the GUIs to
+    North-up); the arc-mask QC PNG draws with `origin='upper'` like everything else; the
+    dataset subplot is drawn from the products as they are (the pre-merge version wrote
+    top-to-bottom flipped copies to force North-up).
+  - Quote offsets as ΔRA/ΔDec, or (col, row) pixels.
   - **No pyplot after a Scribbler.** `al.Scribbler.start()` calls `plt.ion()`, so any later
     pyplot figure in that process flashes up as a blank window.
     - The dataset subplots of the bands a mask run wrote (`make_masks.PENDING_SUBPLOTS`) are drawn
-      by the same detached process as the band overviews (`rerender_overviews(..., subplots)`).
+      by the same detached process as the band overviews (`rerender_overviews(..., subplots)`),
+      and the positions overlays by `make_positions.background_renders`.
     - The arc-mask QC PNG is drawn on a plain `Figure`.
 - **Headless GUI tests:** `al.Scribbler` defaults to `backend='TkAgg'` (ignoring `MPLBACKEND`)
   and, unless `block=False`, opens its window and blocks INSIDE `__init__`. A test needs

@@ -385,6 +385,25 @@ def redshift_text(z, kind, fmt='{:g}'):
     return fmt.format(z) + ('' if kind == 'spectroscopic' else ' (photo-z)')
 
 
+def redshift_pair(lens, sample=None):
+    """(z_lens, z_source), None where unknown -- the name the merged GUI tools call (the HST
+    repo's ``redshifts`` returns the kinds too, so the seam is this function +
+    ``redshift_kinds``)."""
+    return redshifts(lens, sample)
+
+
+def deflector_radec(lens, sample=None):
+    """(ra, dec, exact) of the MEASURED deflector (``deflector_ra``/``deflector_dec``), else
+    None -- the stamp is then centred on the catalogue position and the isophote fit refines
+    from the stamp centre. ``exact`` is True (measured to <= 39 mas): the fit must NOT
+    centroid-refine from it (the iteration creeps toward arc light). Profile seam of the
+    merged GUI tools (isophote_model.deflector_pixel; the HST repo's version returns the
+    approximate catalogue position of group-centred multi_galaxy lenses, with exact=False).
+    """
+    c = deflector_coord(lens, sample)
+    return None if c is None else (float(c.ra.deg), float(c.dec.deg), True)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description='Print the lenses in a sample, one per line.')
     p.add_argument('sample', nargs='?', type=sample_arg, default=DEFAULT_SAMPLE)

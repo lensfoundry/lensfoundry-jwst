@@ -2,36 +2,47 @@
 """
 Interactive GUI for marking multiply-imaged (lensed) source positions, per lens.
 
-For each lens in a sample this opens a clicking GUI over the lens's primary-band stamp (the
-role of autolens_workspace:scripts/imaging/data_preparation/gui/positions.py's al.Clicker, whose
-snap it replaced on 2026-11-02) so you can DOUBLE-CLICK each lensed image of the source (2 for a
-double, 4 for a quad, ...); 'z' undoes the last click. Each click snaps to the brightest pixel
-within `--snap-radius` px (default 1) and is recorded in
+Merged 2026-11-28 across the HST and JWST repos: the file is identical in both (the repo
+profile is the import seam below; the stamp layout is each repo's own `stamp_paths`). North
+is DOWN and East LEFT in every panel (display_look.ORIGIN; the JWST side drew North-up until
+the merge, and its positions GUI dropped the y-flip here).
+
+For each lens in a sample this opens a window over the lens's
+best-available stamp -- PyAutoLens's `al.Clicker`'s panel layout, with the repo's own snap --
+so you can
+DOUBLE-CLICK each lensed image of the source (2 for a double, 4 for a quad, ...). Each
+click snaps to the brightest pixel within a `--snap-radius` DISC (snap_click) and is recorded in
 arcsec relative to the stamp centre; the collected clicks are saved as an
 `al.Grid2DIrregular` in `stamp12_positions.json` (via `al.output_to_json`), the file a
 modelling script loads to build a positions likelihood penalty (`al.PositionsLH`) that
 rejects mass models mapping the images too far apart in the source plane.
 
-WHAT IS ON SCREEN. Two panels by default -- the band as observed on the LEFT, and on the
-RIGHT the band with the deflector removed by an ISOPHOTE model (since 2026-11-01, smoothed on a
+WHAT IS ON SCREEN. With --all-bands (default since 2026-11-17), EVERY band of the lens is
+shown -- one column per band -- each with the band as observed on the top row and, below it,
+the band with the deflector removed by an ISOPHOTE model (since 2026-11-01, smoothed on a
 red-blue map: red is light the model lacks; `--subtract radial` restores the old radial-median
 panel) -- because each answers a different question: the
-subtracted panel is where an image buried in the galaxy envelope shows up at all, the
-as-observed panel is where you judge whether that blob is really there or is a subtraction
-artefact. They are separate axes over the same arcsec extent, so DOUBLE-CLICK EITHER and the
-snap is identical. Anything this band's `stamp12_mask.fits` already calls a contaminant is
-blanked (and outlined) on both, and dropped from the stretch and the radial profile: that
-verdict is already in, and a masked neighbour otherwise owns the colour scale, invites a
-mis-click, and stamps a dark ring across the arcs at its own radius. All of it is display
-only -- the snap runs on true flux and the saved positions do not depend on any of it.
+subtracted panels are where an image buried in the galaxy envelope shows up at all, the
+as-observed panels are where you judge whether that blob is really there or is a subtraction
+artefact. They are separate axes over each band's own arcsec extent, so DOUBLE-CLICK ANY
+PANEL: the snap runs on THAT band's true flux and the position is stored in the marked
+band's frame through the two bands' WCS -- an image that is clearer in another band (say
+f555W) no longer has to be marked through the marked band's glare. Anything a band's
+`stamp12_mask.fits` already calls a contaminant is blanked (and outlined) in that band's
+panels, and dropped from the stretch and the isophote fit: that verdict is already in, and a
+masked neighbour otherwise owns the colour scale and invites a mis-click. --zoom (default)
+crops the panels to the central 7" (--zoom-width); off automatically on multi_galaxy lenses.
+All of it is display only -- the snap runs on true flux and the saved positions do not
+depend on any of it.
 
 WHY ONE BAND PER LENS, THEN BROADCAST. Image positions are band-INDEPENDENT sky
 coordinates: every band is cut about the same shared centre (`make_stamps.py
---center-band f814W`) and pinned to the same output WCS geometry (`final_rot=0`, tangent
+--center-band`, the sample's first available centre band) and pinned to the same output WCS geometry (`final_rot=0`, tangent
 point at the lens position), so a position measured in ARCSEC relative to the stamp centre
 is identical in every band -- even where the pixel scales differ (f160W 0.06" vs 0.05" for
 the optical bands), because arcsec, not pixels, is the shared frame PyAutoLens works in. So
-you mark ONCE, on the highest-S/N band available (f814W > f606W > f555W > f160W > ...), and
+you mark ONCE, on the highest-priority band available (f475X > f814W > f606W > f555W >
+f160W > ...), and
 the same Grid2DIrregular is broadcast into every band's stamp dir under that band's own
 pass prefix, so any per-band modelling script finds a local positions.json next to its
 sci/noise/psf/mask. `--filt` forces which band you mark on.
@@ -47,42 +58,50 @@ Tk window until you close it. A lens that already has positions is skipped so a 
 across a sample; --force re-marks.
 
 Usage:
-    uv run python scripts/make_positions.py --sample slacs_gold            # best band per lens
+    uv run python scripts/make_positions.py --sample slacs            # best band per lens
     uv run python scripts/make_positions.py --lens J0008-0004              # one lens, best band
     uv run python scripts/make_positions.py --lens J0008-0004 --filt f606W # force the band
-    uv run python scripts/make_positions.py --sample slacs_gold --force    # re-mark everything
+    uv run python scripts/make_positions.py --sample slacs --force    # re-mark everything
     uv run python scripts/make_positions.py --lens J0008-0004 --no-subtract-radial
         # opt OUT of the default radial-profile subtraction and click on the raw image
     uv run python scripts/make_positions.py --lens J0008-0004 --mask-center 0.8 --vmax-value 10
         # hide the central 0.8" of deflector light and saturate above S/N 10, so the arcs
         # are the brightest thing on screen
     uv run python scripts/make_positions.py --lens J0008-0004 --no-side-by-side
-        # one subtracted panel instead of the default subtracted-LEFT/as-observed-RIGHT pair
-    uv run python scripts/make_positions.py --sample slacs_gold --overlays-only
+        # one view (the subtracted one) per band instead of the default pair
+    uv run python scripts/make_positions.py --sample slacs --overlays-only
         # rebuild the gitignored QC PNGs from the tracked positions JSONs -- no GUI
     uv run python scripts/make_positions.py --lens J0008-0004 --no-hide-masked
         # show the contaminants this band's mask already excludes, instead of blanking them
-    (all three are DISPLAY ONLY -- the click snap uses true flux, saved positions are identical)
+    uv run python scripts/make_positions.py --lens J0008-0004 --no-all-bands --no-zoom
+        # the pre-2026-11-17 layout: the marked band alone, full stamp
+    (all are DISPLAY ONLY -- the click snap uses true flux, saved positions are identical)
 """
 
 import argparse
 import os
 import sys
+import warnings
 
 import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
 from matplotlib import pyplot as plt
 from matplotlib import patheffects
+from matplotlib.ticker import MaxNLocator
+
+# autonerves prints a workspace-version-mismatch UserWarning on import in this repo -- see
+# make_masks.py; silence it so it doesn't repeat per lens.
+warnings.filterwarnings('ignore', category=UserWarning, module='autonerves')
 
 import autolens as al
-# The same display helpers al.Scribbler uses internally (make_masks.py / make_arc_masks.py
-# no longer carry local copies), so the Clicker's panels match the mask GUIs'.
-from autogalaxy.gui.display_util import mask_boundary, radial_median_subtract
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lens_samples as mast_target_names
+try:
+    import lens_samples as mast_target_names   # the JWST repo's profile module
+except ImportError:
+    import mast_target_names                   # the HST repo's
 import info_json
 import stamp_paths
 import positions_io
@@ -94,7 +113,7 @@ import make_masks
 POSITIONS_JSON = os.path.join(ws_path, 'info', 'provenance', 'lens_positions.json')
 
 # "Best band to mark on" is shared with make_masks so the two tools pick the same primary
-# band per lens (f814W>f606W>f555W>f160W>...).
+# band per lens (f475X>f814W>f606W>f555W>f160W>...).
 pick_display_filt = make_masks.pick_display_filt
 
 
@@ -109,31 +128,6 @@ def pixel_to_arcsec(row, col, shape, pixel_scales):
     """Inverse of arcsec_to_pixel."""
     n_y, n_x = shape
     return ((n_y - 1) / 2.0 - row) * pixel_scales, (col - (n_x - 1) / 2.0) * pixel_scales
-
-
-def snap_click(sci_native, pixel_scales, y, x, radius):
-    """The click at (y, x) arcsec moved to the centre of the brightest pixel (true flux) within
-    `radius` px of the clicked pixel, a DISC, so no direction is favoured; radius 0 keeps the
-    clicked pixel. Returns (y, x) arcsec.
-
-    Replaces al.Clicker's snap (2026-11-02), which rounded the click to a pixel CORNER on these
-    even-sided stamps before picking a pixel, and searched an asymmetric box (-b .. b-1 px), so
-    with the old default of 2 a click could move 2.8 px, further one way than the other. The
-    COWLS positions marked with it moved 0.5-2.5 px (up to 0.15" on LW)."""
-    img = np.asarray(sci_native, dtype=float)
-    row, col = arcsec_to_pixel(y, x, img.shape, pixel_scales)
-    r0, c0 = int(round(row)), int(round(col))
-    best, br, bc = -np.inf, r0, c0
-    rad = int(max(radius, 0))
-    for dr in range(-rad, rad + 1):
-        for dc in range(-rad, rad + 1):
-            r_, c_ = r0 + dr, c0 + dc
-            if dr * dr + dc * dc > radius * radius or not (0 <= r_ < img.shape[0] and 0 <= c_ < img.shape[1]):
-                continue
-            v = img[r_, c_]
-            if np.isfinite(v) and v > best:
-                best, br, bc = v, r_, c_
-    return pixel_to_arcsec(br, bc, img.shape, pixel_scales)
 
 
 def reproject_positions(positions, src_hdr, dst_hdr):
@@ -167,9 +161,36 @@ def reproject_positions(positions, src_hdr, dst_hdr):
     return out
 
 
+SNAP_RADIUS_DEFAULT = 1   # px: the click snap's disc radius (brightest pixel, true flux)
+
 TIE_EXCLUDE_ARCSEC = 2.5   # field sources only: lens, ring and arcs live inside this radius
 TIE_APERTURE_ARCSEC = 0.24 # centroid window, the same SKY size in every band
 TIE_MIN_SOURCES = 3
+
+
+def snap_click(sci_native, pixel_scales, y, x, radius):
+    """The click at (y, x) arcsec moved to the centre of the brightest pixel (true flux) within
+    `radius` px of the clicked pixel, a DISC, so no direction is favoured; radius 0 keeps the
+    clicked pixel. Returns (y, x) arcsec.
+
+    Replaces al.Clicker's snap (the JWST repo, 2026-11-02; adopted by the merge 2026-11-28),
+    which rounded the click to a pixel CORNER on these even-sided stamps before picking a
+    pixel, and searched an asymmetric box (-b .. b-1 px), so a click could move further one
+    way than the other."""
+    img = np.asarray(sci_native, dtype=float)
+    row, col = arcsec_to_pixel(y, x, img.shape, pixel_scales)
+    r0, c0 = int(round(row)), int(round(col))
+    best, br, bc = -np.inf, r0, c0
+    rad = int(max(radius, 0))
+    for dr in range(-rad, rad + 1):
+        for dc in range(-rad, rad + 1):
+            r_, c_ = r0 + dr, c0 + dc
+            if dr * dr + dc * dc > radius * radius or not (0 <= r_ < img.shape[0] and 0 <= c_ < img.shape[1]):
+                continue
+            v = img[r_, c_]
+            if np.isfinite(v) and v > best:
+                best, br, bc = v, r_, c_
+    return pixel_to_arcsec(br, bc, img.shape, pixel_scales)
 
 
 def _windowed_centroid(img, x, y, r_px, n_iter=5):
@@ -204,12 +225,13 @@ def band_tie(marked_dir, marked_prefix, band_dir, band_prefix):
     being taken for the lens; it still assumes the core is the local light peak in both
     bands, so the result is labelled 'lens core (fallback)'. 'mas' is None if that fails too.
 
-    WHY NOT THE DEFLECTOR. This used to centroid "the brightest thing near the stamp
-    centre" in each band, which assumes that thing is the same object in both. On B1938+666
-    (2026-10-04) it was not: the stamps were 0.52" off the lens and in F277W the Einstein
-    ring outshines the galaxy, so the check found the lens core in F115W and the top of the
-    ring in F277W and reported a 281 mas misregistration between bands that field sources
-    tie to 10 mas. Any lens whose arcs rival its light in one band fails the same way.
+    WHY NOT THE DEFLECTOR. Centroiding "the brightest thing near the stamp centre" in each
+    band assumes that thing is the same object in both. On B1938+666 (2026-10-04) it was not:
+    the stamps were 0.52" off the lens and in F277W the Einstein ring outshines the galaxy,
+    so the check found the lens core in F115W and the top of the ring in F277W and reported
+    a 281 mas misregistration between bands that field sources tie to 10 mas. (The HST repo
+    hit the same failure on its SL2S F475X and GALLERY F438W bands, where the arcs outshine
+    the deflector.) Any lens whose arcs rival its light in one band fails the same way.
     """
     from scipy import ndimage
 
@@ -269,43 +291,17 @@ def band_tie(marked_dir, marked_prefix, band_dir, band_prefix):
 
 
 # One colour per position set (source 1, 2, ...), each drawn with a black edge so it reads
-# on the colour display as well as on a light or dark patch of it.
+# on the jet display as well as on a light or dark patch of it.
 STROKE = [patheffects.withStroke(linewidth=4, foreground='black')]
 MARK_STROKE = [patheffects.withStroke(linewidth=2.5, foreground='black')]  # the GUI's click crosses
+# The as-observed panels (GUI and PNG) use the dataset QC subplots' look since 2026-11-02: inferno
+# with 0.5-99.5 percentile limits (PercentileInterval(99)) and AsinhStretch(0.1).
+DISPLAY_CMAP = 'inferno'
 SET_COLOURS = ['white', 'magenta', 'lime', 'orange', 'cyan', 'yellow', 'red', 'deepskyblue', 'pink']
-import display_look
-OBSERVED_CMAP = display_look.CMAP     # the mask GUIs' and dataset subplots' look
-
-
-def observed_display(values, exclude=None, vmax_value=None):
-    """An as-observed (or radial-subtracted) panel on the repo's one look (display_look.py:
-    the dataset subplots' PercentileInterval(99) + AsinhStretch(0.1), on [0, 1] for OBSERVED_CMAP,
-    inferno), as the mask GUIs show it. Until 2026-11-02 a percentile asinh on 'jet', with
-    --stretch, --asinh-a and --vmin/--vmax-percent. `exclude` pixels are dropped from the
-    limits and shown at the floor; `vmax_value` (--vmax-value, in the base array's units)
-    saturates everything brighter."""
-    return display_look.normalised(values, exclude=exclude, vmax=vmax_value)
-
-
-def north_up(ax):
-    """North up, East left, like every other figure in the repo (2026-11-02). The panels are
-    in autoarray (y, x) arcsec, where +y is toward row 0, which is SOUTH in these stamps
-    (rows run South -> North), and +x is toward higher columns, which is WEST. So the y axis
-    is inverted (+y at the bottom) and x is left as is (East = -x on the left). Every overlay
-    is drawn in the same data coordinates, and a click still returns autoarray (y, x), so
-    nothing saved changes. Only the tick LABELS are negated, so the axes read arcsec East and
-    North, as on the band overview."""
-    from matplotlib.ticker import FuncFormatter
-    lo, hi = sorted(ax.get_ylim())
-    ax.set_ylim(hi, lo)
-    negated = FuncFormatter(lambda v, _: f'{-v + 0.0:g}')
-    ax.xaxis.set_major_formatter(negated)
-    ax.yaxis.set_major_formatter(negated)
-    ax.set_xlabel('arcsec East')
-    ax.set_ylabel('arcsec North')
 
 
 def save_overlay_png(sci_native, pixel_scales, sets, out_path,
+                     stretch='asinh', vmin_percent=0.5, vmax_percent=99.5, asinh_a=0.1,
                      vmax_value=None, subtract='isophote'):
     """QC overlay: the marked positions over the band's AS-OBSERVED S/N (left) and its
     ISOPHOTE-SUBTRACTED view (right), the same two panels the GUI shows (standard since
@@ -333,23 +329,30 @@ def save_overlay_png(sci_native, pixel_scales, sets, out_path,
     ext = [-hw, hw, -hw, hw]
     panels = [('as-observed (S/N)', None)]
     if subtract == 'isophote':
-        res, vmax_div = isophote_model.isophote_display(base, pixel_scales,
-                                                        exclude=cont if cont.any() else None)
+        got = isophote_model.deflector_pixel(stamp_paths.find_stamp(stamp_dir, prefix, 'sci'))
+        res, vmax_div = isophote_model.isophote_display(
+            base, pixel_scales, exclude=cont if cont.any() else None,
+            centre=got[:2] if got else None, refine_centre=got[2] if got else None)
         panels.append(('isophote-subtracted (smoothed)', (res, vmax_div)))
     fig, axes = plt.subplots(1, len(panels), figsize=(7 * len(panels), 7), squeeze=False)
     for ax, (name, sub) in zip(axes[0], panels):
         if sub is None:
-            disp = observed_display(base, exclude=cont if cont.any() else None,
-                                    vmax_value=vmax_value)
-            ax.imshow(disp, cmap=OBSERVED_CMAP, vmin=0.0, vmax=1.0, extent=ext)
+            disp = make_masks.stretched_display(base, pixel_scales, stretch=stretch,
+                                                vmin_percent=vmin_percent,
+                                                vmax_percent=vmax_percent, asinh_a=asinh_a,
+                                                exclude=cont if cont.any() else None,
+                                                vmax_value=vmax_value)
+            ax.imshow(np.asarray(disp.native), cmap=DISPLAY_CMAP, extent=ext)
         else:
             res, vmax_div = sub
             disp = np.array(res, dtype=float)
             disp[cont] = np.nan
             ax.imshow(disp, cmap='RdBu_r', vmin=-vmax_div, vmax=vmax_div, extent=ext)
-        if cont.any():
-            ax.contour(cont, levels=[0.5], colors='black', linewidths=0.8, extent=ext,
-                       origin='upper')
+        if cont.any():   # white on a black stroke over inferno, black over the red-blue residual
+            cs = ax.contour(cont, levels=[0.5], colors='white' if sub is None else 'black',
+                            linewidths=0.8, extent=ext, origin='upper')
+            if sub is None:
+                cs.set(path_effects=[patheffects.withStroke(linewidth=2.2, foreground='black')])
         for k, positions in enumerate(sets):
             if not positions:
                 continue
@@ -361,173 +364,370 @@ def save_overlay_png(sci_native, pixel_scales, sets, out_path,
                 ax.annotate(label, (x, y), color=colour, fontsize=9, xytext=(4, 4),
                             textcoords='offset points', path_effects=MARK_STROKE, zorder=5)
         ax.set_title(name if len(panels) > 1 else '', fontsize=10)
-        north_up(ax)
+        ax.set_xlabel('arcsec'); ax.set_ylabel('arcsec')
     fig.tight_layout()
     fig.savefig(out_path, dpi=110)
     plt.close(fig)
 
 
-def mark_positions_gui(sci_native, pixel_scales, lens, filt, search_box_size,
-                       display='snr', display_base=None,
+def load_band_panel_info(lens, filt, stamp_dir, drizzle_pass, display, hide_masked):
+    """One band's GUI data: the sci array the snap runs on, the display base, header/WCS,
+    pixel scale, contaminant mask and deflector pixel. None if the band has no stamp for
+    the pass. All panels of the all-bands GUI (and the single-band path, which is the
+    all-bands machinery on one band) are built from this."""
+    prefix = make_masks.find_prefix(stamp_dir, drizzle_pass)
+    if prefix is None:
+        print(f"{lens} {filt}: no stamp sci for --pass {drizzle_pass}, band not shown")
+        return None
+    sci_path = stamp_paths.find_stamp(stamp_dir, prefix, 'sci')
+    hdr = fits.getheader(sci_path)
+    ps = make_masks.pixel_scale_from_header(hdr)
+    sci_native = al.Array2D.from_fits(file_path=sci_path, pixel_scales=ps).native
+    noise_path = stamp_paths.find_stamp(stamp_dir, prefix, 'noise')
+    noise = (np.asarray(al.Array2D.from_fits(file_path=noise_path,
+                                             pixel_scales=ps).native, dtype=float)
+             if noise_path else None)
+    psf_path = os.path.join(stamp_dir, 'psf.fits')
+    psf = (np.nan_to_num(np.asarray(fits.getdata(psf_path), dtype=float))
+           if os.path.exists(psf_path) else None)
+    base, source_label = make_masks.load_display_base(stamp_dir, prefix, display, ps)
+    contaminants = None
+    if hide_masked:
+        cont_path = os.path.join(stamp_dir, f'{prefix}_mask.fits')
+        if os.path.exists(cont_path):
+            cont = np.asarray(fits.getdata(cont_path), dtype=bool)
+            if cont.any():
+                contaminants = cont
+    return {'filt': filt, 'prefix': prefix, 'stamp_dir': stamp_dir, 'sci_path': sci_path,
+            'hdr': hdr, 'ps': ps, 'sci': sci_native, 'noise': noise, 'psf': psf,
+            'base': base,
+            'source_label': source_label, 'contaminants': contaminants,
+            # (col, row, refine) or None: the profile's deflector position, where known
+            'deflector': isophote_model.deflector_pixel(sci_path)}
+
+
+def mark_positions_gui(bands, marked_filt, lens, search_box_size,
+                       display='snr', stretch='asinh',
+                       vmin_percent=0.5, vmax_percent=99.5, asinh_a=0.1,
                        mask_center=0.0, vmax_value=None, subtract='isophote',
-                       side_by_side=True, contaminants=None, prompt=None):
+                       side_by_side=True, zoom_width=None, colour=True, prompt=None):
     """Run the Clicker GUI once and return the clicked position SETS, [[(y, x), ...], ...]
-    arcsec, one list per source. `prompt` replaces the window title's marking instruction
-    (make_extra_galaxies.py clicks galaxy centres with this same GUI).
+    arcsec IN THE MARKED BAND'S FRAME, one list per source, plus the per-position record of
+    which band each click was made on.
+
+    `bands` is a list of load_band_panel_info dicts -- EVERY band of the lens by default
+    (--all-bands, 2026-11-17), so the band where an image is clearest can be the one it is
+    clicked in (an arc invisible in f814W can be obvious in f555W). One row of panels per
+    view (as-observed, and the subtracted view with --subtract), one COLUMN per band. A
+    double-click on any panel snaps on THAT band's true flux (snap_click on that band's sci
+    array), is converted into the marked band's frame through the two bands' WCS (pixel ->
+    world -> pixel, the same hop the broadcast uses), stored there, and drawn back onto
+    every panel.
 
     NUMBER KEYS SELECT THE SOURCE BEING MARKED (2026-11-01): the window opens on source 1;
     press 2 and every following double-click goes to source 2, press 1 to go back. Use a set
     per source plane (or per distinct source), because each set's images must map to their
     OWN source-plane point; the title names the active set and each set is drawn in its own
     colour. Empty sets are dropped, so pressing 3 and marking nothing changes nothing.
+    **'z' (or Backspace) UNDOES the last click**, whichever source and band it was on
+    (markers removed from every panel; 2026-11-17).
 
-    `sci_native` (REAL flux) is handed to al.Clicker so its brightest-pixel snap uses true
-    counts; `display_base` (raw signal, or S/N -- see load_display_base) is what we STRETCH
-    and imshow, so bright cores and faint arcs are both visible while clicking.
+    PANELS ARE REAL AXES HERE, NOT A COMPOSITED ARRAY -- the opposite of the Scribbler, and
+    deliberately. The Scribbler reads one array back, so there the panels are hstacked into a
+    single image and the scribble folded up afterwards (al.Scribbler does that itself now:
+    `autogalaxy.gui.display_util.composite_panels` / `fold_panels`).
+    A click carries only `event.xdata/ydata`, so it needs no folding at all if every
+    panel is its own axes over that band's arcsec extent: a double-click anywhere already
+    carries panel-local sky coordinates and is snapped on that band's flux there.
+    Nothing is translated within a band, so what you click is what gets snapped;
+    the only conversion is the WCS hop from the clicked band to the marked band's frame.
 
-    PANELS ARE REAL AXES HERE, NOT A COMPOSITED ARRAY -- the opposite of the mask GUIs, and
-    deliberately. al.Scribbler reads one array back, so there it hstacks the panels into a
-    single image and folds the scribble up afterwards (its `side_by_side=` path).
-    al.Clicker takes only `event.xdata/ydata`, so a click needs no folding at all if every
-    panel is its own axes over the SAME arcsec extent: a double-click anywhere then already
-    carries panel-local sky coordinates, and is forwarded to `clicker.onclick` untouched.
-    Nothing is translated, so what you click is what gets snapped, on either panel, and the
-    single-panel path is the pre-existing one unchanged.
+    `zoom_width` (arcsec, from --zoom, default 7) crops every panel to the central square --
+    the images of a galaxy-scale lens sit within ~3" of the deflector, and a full 12" (or
+    20") stamp makes them tiny. Display only; the snap sees the full frame regardless.
 
-    `subtract` picks the deflector-removed panel: 'isophote' (default since 2026-11-01, an
-    elliptical-isophote model, isophote_model.py, shown smoothed on a red-blue map), 'radial'
-    (the radial median) or None (as-observed only).
+    The subtracted panel is the deflector-removed view ('isophote' default, or 'radial'),
+    shown per band; each view row answers a different question -- the subtracted row is where
+    a faint image inside the galaxy envelope is visible at all, the as-observed row is where
+    you judge whether that blob is really there. Each panel is stretched independently.
 
-    `side_by_side` (default True, only meaningful with a subtraction) shows both views at
-    once -- subtracted LEFT, as-observed RIGHT -- because each answers a different question:
-    the subtracted panel is where a faint image inside the galaxy envelope is visible at all,
-    the as-observed panel is where you judge whether that blob is really there. CLICK EITHER;
-    they are the same sky. Each is stretched independently, their dynamic ranges differing by
-    orders of magnitude.
-
-    Three DISPLAY-ONLY levers make the source arcs readable under the deflector light, which
-    otherwise sets the colour scale on its own:
-      * `contaminants` (bool array, True = masked) blanks everything this band's
-        `stamp12_mask.fits` already calls a contaminant, and drops it from the stretch
-        percentiles. A neighbour bright enough to be masked is also bright enough to own the
-        colour scale and to be mis-clicked as an image, and it is the one region whose verdict
-        is already in. Outlined, so a blank is never mistaken for empty sky.
-      * `mask_center` (arcsec) blanks a disc at the stamp centre -- the deflector, since
-        every stamp is recentred on it -- and drops those pixels from the percentile
-        statistics, so the remaining pixels (the arcs) get the full colour range. The hidden
-        region is outlined so you can see what is behind the blank.
-      * `vmax_value` clips the display at an absolute value in the base array's units (S/N
-        by default), saturating everything brighter.
-      * `subtract` removes the deflector (isophote model by default; 'radial' is the
-        azimuthally-averaged radial profile described here),
-        which is the strongest of the three -- it reaches the images buried INSIDE the
-        galaxy envelope, where a central blank would hide them too. The blanked regions are
-        excluded from that profile too, so a masked neighbour cannot stamp a dark ring
-        across the arcs at its own radius.
-    None of them touches `sci_native`, so the snap (snap_click) still uses true flux and the
-    saved positions are identical whatever is on screen. Do note the snap is flux-based: a
-    click placed inside/adjacent to a blanked region can still snap onto a hidden pixel within
-    `search_box_size` (the snap radius, px) -- process_lens checks the result and warns if one
-    did. 'z' (or Backspace) UNDOES the last click, whichever source it was for.
+    Display-only levers (all per band): this band's contaminant mask is blanked (and
+    outlined) and dropped from the stretch percentiles and the isophote fit; `mask_center`
+    blanks a disc at the stamp centre; `vmax_value` saturates the as-observed panels. None
+    of them touches the sci arrays, so the snaps use true flux and the saved positions do
+    not depend on the display. Do note the snap is flux-based: a click placed
+    inside/adjacent to a blanked region can still snap onto a hidden pixel within
+    `search_box_size` -- process_lens checks the result and warns if one did.
     """
-    base = display_base if display_base is not None else sci_native
-    # Everything hidden from the display, and from the stretch and radial statistics with it.
-    exclude = make_masks.central_disc(np.asarray(base).shape, pixel_scales, mask_center)
-    if contaminants is not None:
-        cont = np.asarray(contaminants, dtype=bool)
-        exclude = cont if exclude is None else (exclude | cont)
+    # The snap is our own brightest-pixel disc (snap_click), not al.Clicker's: the Clicker
+    # rounded the click to a pixel corner on these even-sided stamps and searched an
+    # asymmetric box, so a click could move further one way than the other (2026-11-02, the
+    # JWST repo's fix; adopted across both repos in the 2026-11-28 merge).
 
-    # Each panel is (title, values, diverging vmax or None). The subtracted panel is the
-    # deflector-removed view: since 2026-11-01 an ISOPHOTE model by default (isophote_model.py),
-    # shown smoothed on a diverging map (red = light the model lacks); 'radial' keeps the old
-    # radial-median view on the usual stretch.
-    panels = []
+    # Rows are the views (as-observed, then the subtracted view), columns the bands.
+    views = []
     if not subtract or side_by_side:
-        panels.append(('as-observed', base, None))
+        views.append('as-observed')
     if subtract == 'isophote':
-        res, vmax = isophote_model.isophote_display(base, pixel_scales, exclude=exclude)
-        panels.append(('isophote-subtracted (smoothed)', res, vmax))
+        views.append('isophote-subtracted (smoothed)')
     elif subtract == 'radial':
-        panels.append(('radial-subtracted', radial_median_subtract(base, exclude=exclude), None))
+        views.append('radial-subtracted')
 
-    n_y, n_x = np.asarray(base).shape
-    hw = int(n_x / 2) * pixel_scales
-    ext = [-hw, hw, -hw, hw]
+    n_rows = len(views)
+    # The colour column (2026-11-17, --colour default on): the COLOUR-INDEX map
+    # (log10(bluest/reddest vs the deflector's own ratio, PSF-matched) in the as-observed
+    # row, and a channel-balanced Lupton RGB of the isophote residuals in the subtracted
+    # row -- colour is the discriminant between (blue) lensed images and the (red)
+    # deflector, which the single-band panels cannot show. The map is positive where a pixel
+    # is BLUER than the deflector and is shown on RdBu (NOT RdBu_r -- the reversed map
+    # printed the blue arcs RED, 2026-11-24): blue = bluer than the deflector, red = redder,
+    # the deflector itself white. Clicks on either colour panel
+    # snap on the MARKED band's flux; the panels are drawn on the marked band's arcsec frame.
+    # A raw-flux Lupton RGB was tried first and dropped from THIS GUI: on a disk-dominated
+    # lens the red deflector owns every pixel and dilutes the knots' colours away
+    # (J0822+1828); the raw RGB is still the mask GUIs' companion window, where the question
+    # is the raw colour of a contaminant.
+    show_colour = colour and len(bands) >= 2
+    col0 = 1 if show_colour else 0
+    n_cols = len(bands) + col0
+    # Cap the window at ~90% of the screen (Sam was having to resize every window,
+    # 2026-11-17): a 4-band, 2-row grid at 6"/panel is 24"x13" before the colourbars.
+    # The screen size comes from CoreGraphics (logical points = the pixels a figure window
+    # is sized in). Do NOT probe via Tk: the default backend here is macosx, whose manager
+    # has no Tk window (AttributeError -> the except leaves the cap off -> oversized GUI),
+    # a probe figure survives plt.close as a blank 'Figure 1' (no event loop is running yet
+    # to destroy it), and a standalone tkinter.Tk() root leaves a stray blank 'tk' window
+    # because the macosx event loop never services Tk's destroy (all seen 2026-11-24).
+    panel_in = 6.0
+    try:
+        if sys.platform == 'darwin':
+            import ctypes
+            cg = ctypes.CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
 
-    fig, axes = plt.subplots(1, len(panels), figsize=(12 * len(panels), 12), squeeze=False)
-    axes = list(axes[0])
-    for ax, (name, values, vmax_div) in zip(axes, panels):
-        if vmax_div is not None:
-            disp = np.array(values, dtype=float)
-            if contaminants is not None and cont.any():
-                disp[cont] = np.nan                         # blanked, like the other panels
-            im = ax.imshow(disp, cmap='RdBu_r', vmin=-vmax_div, vmax=vmax_div, extent=ext)
-            if contaminants is not None and cont.any():
-                ax.contour(cont, levels=[0.5], colors='black', linewidths=0.8,
-                           extent=ext, origin='upper')
-        else:
-            disp = observed_display(values, exclude=exclude, vmax_value=vmax_value)
-            if contaminants is not None and cont.any():
-                # Outline ON the masked pixels (mask_boundary is an INNER boundary), so the
-                # outline survives the interior being blanked to the colourmap floor.
-                disp[mask_boundary(cont)] = 1.0
-            im = ax.imshow(disp, cmap=OBSERVED_CMAP, vmin=0.0, vmax=1.0, extent=ext)
-        fig.colorbar(im, ax=ax, fraction=0.046)
-        if mask_center and mask_center > 0:
-            ax.add_patch(plt.Circle((0.0, 0.0), mask_center, fill=False, color='white',
-                                    lw=1.0, ls='--'))
-        ax.set_title(name if len(panels) > 1 else '')
-        north_up(ax)
+            class _CGRect(ctypes.Structure):
+                _fields_ = [('x', ctypes.c_double), ('y', ctypes.c_double),
+                            ('w', ctypes.c_double), ('h', ctypes.c_double)]
 
-    where = ' on either panel' if len(panels) > 1 else ''
-    sets = [[]]                       # sets[k] = clicks of source k+1
+            cg.CGDisplayBounds.restype = _CGRect
+            cg.CGDisplayBounds.argtypes = [ctypes.c_uint32]
+            bnds = cg.CGDisplayBounds(cg.CGMainDisplayID())
+            scr_w, scr_h = bnds.w, bnds.h
+            dpi = float(plt.rcParams['figure.dpi'])
+            scale = min(1.0, 0.92 * scr_w / (panel_in * n_cols * 1.15 * dpi),
+                        0.86 * scr_h / ((panel_in * n_rows + 1) * dpi))
+            panel_in = max(2.5, panel_in * scale)
+    except Exception:
+        pass
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(panel_in * n_cols * 1.15,
+                                                      panel_in * n_rows + 1),
+                             squeeze=False)
+    # Many bands -> capped, small panels: scale every annotation down with the panel size
+    # and thin the ticks out, or the tick and colourbar labels overlap (J1032+5322, 4 bands
+    # + the colour column, 2026-11-24).
+    fs = max(6.5, min(10.0, 1.7 * panel_in))          # tick and axis-label size
+    title_fs = fs + 1.0
+    ax_band = {}                       # axes -> band dict
+    iso_res = {}                       # filt -> isophote residual array (for the colour panel)
+    for ci, b in enumerate(bands):
+        col = ci + col0
+        base = b['base']
+        cont = b['contaminants']
+        exclude = make_masks.central_disc(np.asarray(base).shape, b['ps'], mask_center)
+        if cont is not None:
+            exclude = cont if exclude is None else (exclude | cont)
+
+        n_y, n_x = np.asarray(base).shape
+        hw = int(n_x / 2) * b['ps']
+        ext = [-hw, hw, -hw, hw]
+        for row, view in enumerate(views):
+            ax = axes[row][col]
+            ax_band[ax] = b
+            if view == 'as-observed':
+                disp = np.asarray(make_masks.stretched_display(
+                    base, b['ps'], stretch=stretch, vmin_percent=vmin_percent,
+                    vmax_percent=vmax_percent, asinh_a=asinh_a, exclude=exclude,
+                    vmax_value=vmax_value).native)
+                if cont is not None:
+                    # Outline ON the masked pixels (mask_boundary is an INNER boundary), so
+                    # the outline survives the interior being blanked to the colourmap floor.
+                    disp[make_masks.mask_boundary(cont)] = 1.0
+                im = ax.imshow(disp, cmap=DISPLAY_CMAP, extent=ext)
+            elif view == 'isophote-subtracted (smoothed)':
+                dp = b['deflector']
+                res, vmax_div = isophote_model.isophote_display(
+                    base, b['ps'], exclude=exclude,
+                    centre=dp[:2] if dp else None, refine_centre=dp[2] if dp else None)
+                iso_res[b['filt']] = np.array(res, dtype=float)
+                disp = iso_res[b['filt']].copy()
+                if cont is not None:
+                    disp[cont] = np.nan
+                im = ax.imshow(disp, cmap='RdBu_r', vmin=-vmax_div, vmax=vmax_div,
+                               extent=ext)
+                if cont is not None:
+                    ax.contour(cont, levels=[0.5], colors='black', linewidths=0.8,
+                               extent=ext, origin='upper')
+            else:                        # radial-subtracted
+                disp = np.asarray(make_masks.stretched_display(
+                    make_masks.radial_median_subtract(base, exclude=exclude), b['ps'],
+                    stretch=stretch, vmin_percent=vmin_percent, vmax_percent=vmax_percent,
+                    asinh_a=asinh_a).native)
+                im = ax.imshow(disp, cmap=DISPLAY_CMAP, extent=ext)
+            cb = fig.colorbar(im, ax=ax, fraction=0.046)
+            cb.locator = MaxNLocator(4)
+            cb.update_ticks()
+            cb.ax.tick_params(labelsize=fs)
+            ax.tick_params(labelsize=fs)
+            ax.xaxis.set_major_locator(MaxNLocator(4))
+            ax.yaxis.set_major_locator(MaxNLocator(4))
+            if mask_center and mask_center > 0:
+                ax.add_patch(plt.Circle((0.0, 0.0), mask_center, fill=False, color='white',
+                                        lw=1.0, ls='--'))
+            if zoom_width:
+                h = zoom_width / 2.0
+                ax.set_xlim(-h, h)
+                ax.set_ylim(-h, h)
+            if row == 0:
+                ax.set_title(b['filt'] + ('  [stored]' if b['filt'] == marked_filt else ''),
+                             fontsize=title_fs)
+            if col == 0:
+                ax.set_ylabel(f'{view}\narcsec' if n_rows > 1 else 'arcsec', fontsize=fs)
+            if row == n_rows - 1:
+                ax.set_xlabel('arcsec', fontsize=fs)
+
+    marked = next(b for b in bands if b['filt'] == marked_filt)
+    if show_colour:
+        n_y, n_x = np.asarray(marked['sci']).shape
+        hw = int(n_x / 2) * marked['ps']
+        ext_c = [-hw, hw, -hw, hw]
+        rgb_bands = [{'filt': b['filt'], 'data': b['sci'], 'hdr': b['hdr'], 'ps': b['ps'],
+                      'noise': b['noise'], 'psf': b['psf']} for b in bands]
+        names = sorted((b['filt'] for b in bands), key=make_masks.band_pivot_wavelength)
+        axc = axes[0][0]
+        # As-observed row: the colour-index map (bluer/redder than the deflector). The
+        # raw-flux RGB was tried first and is useless on a disk-dominated lens -- the red
+        # deflector owns every pixel and dilutes the knots' colours away (J0822+1828,
+        # 2026-11-17); it stays as the masks GUIs' companion, where the question is the
+        # raw colour of a contaminant.
+        cmap, _ = make_masks.colour_index_map(rgb_bands)
+        if cmap is not None:
+            imc = axc.imshow(cmap, extent=ext_c, cmap='RdBu', vmin=-0.3, vmax=0.3)
+            cbc = fig.colorbar(imc, ax=axc, fraction=0.046,
+                               label=f'log10({names[0]}/{names[-1]} vs deflector)')
+            cbc.ax.tick_params(labelsize=fs)
+            cbc.ax.yaxis.label.set_size(fs)
+        axc.set_title(f'colour index ({names[0]}/{names[-1]})', fontsize=title_fs)
+        axc.tick_params(labelsize=fs)
+        axc.xaxis.set_major_locator(MaxNLocator(4))
+        axc.yaxis.set_major_locator(MaxNLocator(4))
+        ax_band[axc] = marked                # clicks here snap on the marked band's flux
+        if n_rows == 1:
+            axc.set_xlabel('arcsec', fontsize=fs)
+        if n_rows > 1:
+            axc.set_ylabel(f'{views[0]}\narcsec', fontsize=fs)
+        if zoom_width:
+            axc.set_xlim(-zoom_width / 2.0, zoom_width / 2.0)
+            axc.set_ylim(-zoom_width / 2.0, zoom_width / 2.0)
+        if n_rows > 1:
+            axs = axes[1][0]
+            if iso_res:
+                rgb_sub, _ = make_masks.lupton_rgb(
+                    [{'filt': b['filt'], 'data': np.clip(iso_res[b['filt']], 0, None),
+                      'hdr': b['hdr'], 'ps': b['ps']} for b in bands if b['filt'] in iso_res],
+                    balance=True)
+                axs.imshow(rgb_sub, extent=ext_c)
+                ax_band[axs] = marked
+                ch = (f"B,G,R = {','.join(names)}" if len(names) == 3
+                      else f"B..R = {names[0]}..{names[-1]}")
+                axs.set_title(f'colour of the isophote residuals ({ch})', fontsize=title_fs)
+            else:
+                axs.axis('off')
+            axs.set_xlabel('arcsec', fontsize=fs)
+            axs.set_ylabel(f'{views[1]}\narcsec', fontsize=fs)
+            axs.tick_params(labelsize=fs)
+            axs.xaxis.set_major_locator(MaxNLocator(4))
+            axs.yaxis.set_major_locator(MaxNLocator(4))
+            if zoom_width and iso_res:
+                axs.set_xlim(-zoom_width / 2.0, zoom_width / 2.0)
+                axs.set_ylim(-zoom_width / 2.0, zoom_width / 2.0)
+
+    # tight_layout AFTER every panel, colourbar and title exists; the rect leaves the top
+    # ~10% for the 3-line suptitle drawn by title().
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.90))
+
+    sets = [[]]                       # sets[k] = clicks of source k+1 (marked-band frame)
+    clicked_filts = [[]]              # parallel per-position record of the clicked band
     active = [0]                      # boxed so the key handler can rebind it
+    marked_hdr = next(b['hdr'] for b in bands if b['filt'] == marked_filt)
+    history = []                      # (set index, clicked band, artists) per click, newest
+                                    # last, for undo
 
     def title():
         colour = SET_COLOURS[active[0] % len(SET_COLOURS)]
-        fig.suptitle(f"{lens}  {filt}  --  " + (prompt or
-                     f"marking SOURCE {active[0] + 1} ({colour}): "
-                     f"DOUBLE-CLICK each of its images{where}.  Keys 1-9 switch source; "
-                     f"z undoes; Esc (or close the window) when done") + "   [North up, East left]")
+        fig.suptitle((prompt or
+                      f"{lens}  --  marking SOURCE {active[0] + 1} ({colour})\n"
+                      f"DOUBLE-CLICK each of its images on ANY panel (snap: that band's "
+                      f"flux; stored in the {marked_filt} frame)\n"
+                      f"Keys 1-9 switch source;  z undoes the last click;  "
+                      f"Esc (or close the window) when done")
+                     + "   [North down, East left]",
+                     fontsize=max(9.0, min(11.0, fs + 3.0)))
         fig.canvas.draw_idle()
 
     title()
-    axes_set = set(axes)
     moved = []
-    history = []                      # (set index, artists) per click, newest last, for undo
 
     def onclick(event):
-        # Every panel is the same sky on the same arcsec extent, so a click on any of them
-        # is already in the band's (y, x) arcsec frame. Clicks outside the panels (margins,
-        # colourbars) are dropped rather than snapped to a nonsense pixel.
-        if event.inaxes not in axes_set or not event.dblclick:
+        b = ax_band.get(event.inaxes)
+        if b is None or not event.dblclick:
+            # Clicks outside the panels (margins, colourbars) are dropped rather than
+            # snapped to a nonsense pixel; single clicks do nothing.
             return
-        sy, sx = snap_click(sci_native, pixel_scales, event.ydata, event.xdata, search_box_size)
-        sets[active[0]].append((sy, sx))
+        sy, sx = snap_click(b['sci'], b['ps'], event.ydata, event.xdata,
+                            search_box_size)      # snapped, clicked band's arcsec frame
+        if b['filt'] == marked_filt:
+            my, mx = sy, sx
+        else:
+            (my, mx), = reproject_positions([(sy, sx)], b['hdr'], marked_hdr)
+        sets[active[0]].append((my, mx))
+        clicked_filts[active[0]].append(b['filt'])
         colour = SET_COLOURS[active[0] % len(SET_COLOURS)]
         artists = []
-        for ax in axes:
-            artists += ax.plot(sx, sy, '+', color=colour, ms=9, mew=1.5, zorder=5,
-                               path_effects=MARK_STROKE)
-            artists.append(ax.annotate(f'{active[0] + 1}.{len(sets[active[0]]) - 1}', (sx, sy),
-                                       color=colour, fontsize=10, xytext=(6, 6),
-                                       textcoords='offset points', zorder=5, path_effects=MARK_STROKE))
-        history.append((active[0], artists))
+        draw_cols = ([0] if show_colour else []) + [ci + col0 for ci in range(len(bands))]
+        for col_i in draw_cols:
+            b2 = bands[col_i - col0]
+            if b2['filt'] == marked_filt or col_i == 0 and show_colour:
+                py, px = my, mx            # colour panels live on the marked band's frame
+            else:
+                (py, px), = reproject_positions([(my, mx)], marked_hdr, b2['hdr'])
+            for ax in axes[:, col_i]:
+                artists += ax.plot(px, py, '+', color=colour, ms=9, mew=1.5, zorder=5,
+                                   path_effects=MARK_STROKE)
+                artists.append(ax.annotate(f'{active[0] + 1}.{len(sets[active[0]]) - 1}',
+                                           (px, py), color=colour, fontsize=10, xytext=(6, 6),
+                                           textcoords='offset points', zorder=5,
+                                           path_effects=MARK_STROKE))
+        history.append((active[0], b['filt'], artists))
         fig.canvas.draw_idle()
-        # How far the brightest-pixel snap moved the click. Printed because the snap is the
-        # one step between what you aimed at and what gets saved.
+        # How far the brightest-pixel snap moved the click. Printed because the snap is
+        # the one step between what you aimed at and what gets saved, and a large jump
+        # usually means the box reached a brighter neighbour, not a better centre.
         d_as = float(np.hypot(sy - event.ydata, sx - event.xdata))
-        moved.append(d_as)
-        note = '   <-- LARGE, check it' if d_as > (search_box_size + 0.75) * pixel_scales else ''
-        print(f"    snap moved {d_as/pixel_scales:4.1f} px ({d_as:.3f}\") "
-              f"-> ({sy:+.3f}, {sx:+.3f})\"{note}")
+        moved.append(d_as)                        # arcsec; process_lens divides by the
+        note = ('   <-- LARGE, check it'          # marked band's pixel scale
+                if d_as > (search_box_size + 0.75) * b['ps'] else '')
+        band_note = '' if b['filt'] == marked_filt else f'  [{b["filt"]} panel]'
+        print(f"    snap moved {d_as/b['ps']:4.1f} px ({d_as:.3f}\") "
+              f"-> ({my:+.3f}, {mx:+.3f})\"{band_note}{note}")
 
     def undo():
+        """Drop the last click, whichever source and band it was on: remove its markers
+        from every panel and pop the set entry, the clicked-band record and the snap log."""
         if not history:
             print("    nothing to undo")
             return
-        k, artists = history.pop()
+        k, filt_, artists = history.pop()
         y_, x_ = sets[k].pop()
+        clicked_filts[k].pop()
         moved.pop()
         for a_ in artists:
             a_.remove()
@@ -538,13 +738,14 @@ def mark_positions_gui(sci_native, pixel_scales, lens, filt, search_box_size,
         if event.key == 'escape':     # finish, as Esc does in the mask GUI
             plt.close(fig)
             return
-        if event.key in ('z', 'backspace', 'ctrl+z', 'cmd+z'):    # 'z' undoes in the mask GUI too
+        if event.key in ('z', 'backspace', 'ctrl+z', 'cmd+z'):   # 'z' undoes, as in the mask GUI
             undo()
             return
         if event.key is not None and event.key in '123456789' and len(event.key) == 1:
             active[0] = int(event.key) - 1
             while len(sets) <= active[0]:
                 sets.append([])
+                clicked_filts.append([])
             print(f"    -> now marking SOURCE {active[0] + 1}")
             title()
 
@@ -554,19 +755,25 @@ def mark_positions_gui(sci_native, pixel_scales, lens, filt, search_box_size,
     fig.canvas.mpl_disconnect(cid)
     fig.canvas.mpl_disconnect(kid)
     plt.close(fig)
+    make_masks._drain_tk()   # let Tk remove the window now, not after the per-band PNGs below
 
     if moved:
-        print(f"  snap distances: max {max(moved)/pixel_scales:.1f} px, "
-              f"mean {sum(moved)/len(moved)/pixel_scales:.1f} px "
+        marked_ps = next(b['ps'] for b in bands if b['filt'] == marked_filt)
+        print(f"  snap distances: max {max(moved)/marked_ps:.1f} px, "
+              f"mean {sum(moved)/len(moved)/marked_ps:.1f} px of the marked band "
               f"(--snap-radius {search_box_size})")
-    return [s for s in sets if s], moved  # each set a list of (y_arcsec, x_arcsec)
+    keep = [i for i, s in enumerate(sets) if s]
+    return ([sets[i] for i in keep],
+            [clicked_filts[i] for i in keep],
+            moved)   # each set a list of (y_arcsec, x_arcsec) in the marked band's frame
 
 
 def background_renders(sample, lenses, vmax_value=None):
     """Draw the changed lenses' positions QC overlays (--overlays-only) in ONE detached
-    background process, at the end of the run, so the GUI never waits on them
-    (make_masks.rerender_overviews explains the frozen-window problem). Log in data/run_logs/.
-    The band overview does not show positions (2026-11-02), so it is not re-rendered."""
+    background process, at the end of the run, so the GUI never waits on them (the overlay
+    is an isophote fit per band, ~20 s a lens -- drawn inline, it left the closed GUI window
+    frozen between lenses; make_masks.rerender_overviews explains the same problem). Log in
+    data/run_logs/. The band overview does not show positions, so it is not re-rendered."""
     if not lenses:
         return
     import shlex
@@ -588,7 +795,8 @@ def background_renders(sample, lenses, vmax_value=None):
           f"(~20 s each); log: {os.path.relpath(log, ws_path)}")
 
 
-def rebuild_overlays(lens, filt_dirs, drizzle_pass, vmax_value=None):
+def rebuild_overlays(lens, filt_dirs, drizzle_pass, stretch, vmin_percent,
+                     vmax_percent, asinh_a, vmax_value=None):
     """Re-draw each band's `{prefix}_positions.png` from its tracked `_positions.json`.
 
     The PNG is a QC view of the JSON, not a product in its own right, so it is gitignored
@@ -610,7 +818,9 @@ def rebuild_overlays(lens, filt_dirs, drizzle_pass, vmax_value=None):
         ps = make_masks.pixel_scale_from_header(fits.getheader(sci_path))
         sci_native = al.Array2D.from_fits(file_path=sci_path, pixel_scales=ps).native
         out_png = os.path.join(stamp_dir, f'{prefix}_positions.png')
-        save_overlay_png(sci_native, ps, sets, out_png, vmax_value=vmax_value)
+        save_overlay_png(sci_native, ps, sets, out_png, stretch=stretch,
+                         vmin_percent=vmin_percent, vmax_percent=vmax_percent,
+                         asinh_a=asinh_a, vmax_value=vmax_value)
         print(f"  rebuilt {out_png}  ({len(positions_io.flatten(sets))} positions"
               f"{f', {len(sets)} sets' if len(sets) > 1 else ''})")
         n += 1
@@ -619,7 +829,8 @@ def rebuild_overlays(lens, filt_dirs, drizzle_pass, vmax_value=None):
     return n
 
 
-def rebroadcast(lens, filt_dirs, sample, drizzle_pass, vmax_value=None):
+def rebroadcast(lens, filt_dirs, sample, drizzle_pass, stretch, vmin_percent,
+                vmax_percent, asinh_a, vmax_value=None):
     """Re-derive every band's positions from the MARKED band's, without re-clicking.
 
     The marked band's JSON is the hand-made measurement and is never touched; every other
@@ -633,7 +844,7 @@ def rebroadcast(lens, filt_dirs, sample, drizzle_pass, vmax_value=None):
     # a lens was re-marked on another band, take the highest-priority one, as the GUI would.
     prov = info_json.load(POSITIONS_JSON).get(sample, {}).get(lens, {})
     candidates = [k for k in prov if k in filt_dirs]
-    marked_filt = pick_display_filt(sorted(candidates), None, lens, sample) if candidates else None
+    marked_filt = pick_display_filt(sorted(candidates), None, lens=lens, sample=sample) if candidates else None
     if marked_filt is None:
         return 0                      # simply not marked yet -- nothing to say
     marked_dir = filt_dirs[marked_filt]
@@ -675,7 +886,8 @@ def rebroadcast(lens, filt_dirs, sample, drizzle_pass, vmax_value=None):
         band_native = al.Array2D.from_fits(file_path=band_sci, pixel_scales=band_ps).native
         save_overlay_png(band_native, band_ps, new_sets,
                          os.path.join(stamp_dir, f'{prefix}_positions.png'),
-                         vmax_value=vmax_value)
+                         stretch=stretch, vmin_percent=vmin_percent,
+                         vmax_percent=vmax_percent, asinh_a=asinh_a, vmax_value=vmax_value)
         moved = ('' if old is None or len(old) != len(new) or not new else
                  f"  moved {1000*max(np.hypot(a-c, b-d) for (a, b), (c, d) in zip(new, old)):.1f} mas"
                  f" ({max(np.hypot(a-c, b-d) for (a, b), (c, d) in zip(new, old))/band_ps:.2f} px)")
@@ -685,16 +897,19 @@ def rebroadcast(lens, filt_dirs, sample, drizzle_pass, vmax_value=None):
 
 
 def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
-                 search_box_size, display,
+                 search_box_size, display, stretch, vmin_percent, vmax_percent, asinh_a,
                  mask_center=0.0, vmax_value=None, subtract='isophote',
-                 side_by_side=True, hide_masked=True):
+                 side_by_side=True, hide_masked=True, all_bands=True, zoom=True,
+                 zoom_width=7.0, colour=True):
     """Mark positions once for one lens and broadcast the result to every band.
 
     `filt_dirs` maps filt -> stamp_dir for that lens, from make_masks.discover_targets.
-    Returns True if positions were written.
+    With `all_bands` (default) every band is loaded and shown -- one column per band -- and
+    a click on any panel snaps on that band's flux and is stored in the MARKED band's frame
+    through the WCS. Returns True if positions were written.
     """
     filts = sorted(filt_dirs)
-    display_filt = pick_display_filt(filts, requested_filt, lens, sample)
+    display_filt = pick_display_filt(filts, requested_filt, lens=lens, sample=sample)
     if display_filt is None:
         print(f"{lens}: requested --filt {requested_filt} not present "
               f"(have {', '.join(filts)}), skipping")
@@ -712,42 +927,58 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
         print(f"{lens}: positions already exist ({display_filt}), skipping (--force to re-mark)")
         return False
 
-    sci_path = stamp_paths.find_stamp(display_dir, display_prefix, 'sci')
-    with fits.open(sci_path) as hdul:
-        sci_hdr = hdul[0].header
-    pixel_scales = make_masks.pixel_scale_from_header(sci_hdr)
-    sci_native = al.Array2D.from_fits(file_path=sci_path, pixel_scales=pixel_scales).native
-    base, source_label = make_masks.load_display_base(display_dir, display_prefix,
-                                                      display, pixel_scales)
+    # Load the panels: every band with --all-bands, else the marked one. Columns are in
+    # strict pivot-WAVELENGTH order with the marked band in place (tagged [stored] in its
+    # title) -- Sam's call over the old marked-band-first ordering (2026-11-24).
+    shown = sorted(filts, key=make_masks.band_pivot_wavelength) if all_bands else [display_filt]
+    bands = []
+    for filt in shown:
+        info = load_band_panel_info(lens, filt, filt_dirs[filt], drizzle_pass, display,
+                                    hide_masked)
+        if info is not None:
+            bands.append(info)
+    marked = next(b for b in bands if b['filt'] == display_filt)  # verified present above
+    pixel_scales = marked['ps']
+    contaminants = marked['contaminants']
+
+    zoom_arcsec = None
+    if zoom:
+        if mast_target_names.category(lens, sample) == 'multi_galaxy':
+            print(f"  NOTE: multi_galaxy lens -- zoom left OFF (the group needs the full "
+                  f"stamp); --zoom-width applies to the rest")
+        else:
+            zoom_arcsec = zoom_width
 
     print(f"\n{lens}  marking on {display_filt}  [{display_prefix} pass]  "
           f"pixel_scale={pixel_scales:.4f}\"/pix")
-    print(f"  {sci_path}")
-    # This band's already-judged contaminants, loaded exactly as make_arc_masks.py does.
-    contaminants = None
-    if hide_masked:
-        cont_path = os.path.join(display_dir, f'{display_prefix}_mask.fits')
-        if os.path.exists(cont_path):
-            cont = np.asarray(fits.getdata(cont_path), dtype=bool)
-            if cont.any():
-                contaminants = cont
-                print(f"  {int(cont.sum())}px contaminant-masked on this band -- BLANKED in "
-                      f"the display (outlined) and dropped from the stretch and radial "
-                      f"profile; --no-hide-masked shows them")
-        else:
-            print(f"  NOTE: no {display_prefix}_mask.fits on this band -- nothing to hide "
+    print(f"  {marked['sci_path']}")
+    if all_bands and len(bands) > 1:
+        print(f"  all-bands display: {', '.join(b['filt'] for b in bands)} -- click any "
+              f"panel; the snap runs on THAT band's flux and the position is stored in "
+              f"the {display_filt} frame through the WCS")
+    for b in bands:
+        if b['contaminants'] is not None:
+            print(f"  {b['filt']}: {int(b['contaminants'].sum())}px contaminant-masked -- "
+                  f"BLANKED in the display (outlined) and dropped from the stretch and "
+                  f"profile; --no-hide-masked shows them")
+        elif hide_masked:
+            print(f"  NOTE: no {b['prefix']}_mask.fits on {b['filt']} -- nothing to hide "
                   f"(draw one with make_masks.py)")
 
+    source_label = marked['source_label']
     source_label += (f', as-observed + {subtract}-subtracted' if subtract and side_by_side
                      else f', {subtract}-subtracted' if subtract else '')
     if contaminants is not None:
         source_label += ' (contaminants blanked)'
 
-    print(f"  display: {source_label}, arcsinh stretch, North up  |  snap search box "
-          f"= {search_box_size}px")
+    print(f"  display: {source_label}, {stretch} stretch  |  snap disc radius "
+          f"= {search_box_size} px")
+    if zoom_arcsec:
+        print(f"  panels zoomed to the central {zoom_arcsec:g}\" (--no-zoom for the full "
+              f"stamp); display only, the snap sees the whole frame")
     if mask_center and mask_center > 0:
         print(f"  central {mask_center:g}\" blanked in the DISPLAY (deflector light hidden "
-              f"and dropped from the stretch statistics); snap still uses true flux")
+              f"and dropped from the stretch percentiles); snap still uses true flux")
     if vmax_value is not None:
         print(f"  display saturated above {vmax_value:g} ({source_label})")
     if subtract == 'isophote':
@@ -756,18 +987,16 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
     elif subtract == 'radial':
         print("  deflector's radial-median profile subtracted from the DISPLAY "
               "(finding aid only -- expect a quadrupole residual on an elliptical)")
-    if subtract and side_by_side:
-        print(f"  side by side: as-observed LEFT, {subtract}-subtracted RIGHT -- click "
-              "either, they are the same sky")
     print("  DOUBLE-CLICK each lensed image of the source (2 for a double, 4 for a quad).")
-    print("  Each click snaps to the brightest nearby pixel. Close the window when done.")
+    print("  Each click snaps to the brightest nearby pixel. Esc (or close the window) when done.")
 
-    sets, moved = mark_positions_gui(
-        sci_native, pixel_scales, lens, display_filt, search_box_size,
-        display=display, display_base=base,
+    sets, clicked_filts, moved = mark_positions_gui(
+        bands, display_filt, lens, search_box_size,
+        display=display, stretch=stretch,
+        vmin_percent=vmin_percent, vmax_percent=vmax_percent, asinh_a=asinh_a,
         mask_center=mask_center, vmax_value=vmax_value,
-        subtract=subtract, side_by_side=side_by_side,
-        contaminants=contaminants)
+        subtract=subtract, side_by_side=side_by_side, zoom_width=zoom_arcsec,
+        colour=colour)
 
     positions = positions_io.flatten(sets)
     if len(positions) == 0:
@@ -784,18 +1013,29 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
     # The snap uses true flux, so a click at the edge of a blanked region can still land
     # inside it -- the one way a display-only lever can reach the saved product. Check rather
     # than trust, and name the offenders: a position on a contaminant is a bad position.
+    # With all-bands the relevant mask is the CLICKED band's (that is the panel the click
+    # was aimed in), so each position is tested against the mask of the band it came from.
     n_on_mask = 0
-    if contaminants is not None:
-        for (y, x) in positions:
-            iy = int(round((np.asarray(contaminants).shape[0] - 1) / 2.0 - y / pixel_scales))
-            ix = int(round((np.asarray(contaminants).shape[1] - 1) / 2.0 + x / pixel_scales))
-            if (0 <= iy < contaminants.shape[0] and 0 <= ix < contaminants.shape[1]
-                    and contaminants[iy, ix]):
-                n_on_mask += 1
-                print(f"  WARNING: position ({y:+.3f}, {x:+.3f})\" snapped ONTO a "
-                      f"contaminant-masked pixel -- the snap uses true flux, so it can reach "
-                      f"into a blanked region. Re-run with --force to re-mark it.")
+    band_by_filt = {b['filt']: b for b in bands}
+    for (y, x), cf in zip(positions, positions_io.flatten(clicked_filts)):
+        b = band_by_filt.get(cf, marked)
+        cont = b['contaminants']
+        if cont is None:
+            continue
+        if b['filt'] == display_filt:
+            py, px = y, x
+        else:
+            (py, px), = reproject_positions([(y, x)], marked['hdr'], b['hdr'])
+        iy = int(round((np.asarray(cont).shape[0] - 1) / 2.0 - py / b['ps']))
+        ix = int(round((np.asarray(cont).shape[1] - 1) / 2.0 + px / b['ps']))
+        if (0 <= iy < cont.shape[0] and 0 <= ix < cont.shape[1] and cont[iy, ix]):
+            n_on_mask += 1
+            print(f"  WARNING: position ({y:+.3f}, {x:+.3f})\" (clicked on {cf}) snapped "
+                  f"ONTO a contaminant-masked pixel in {b['filt']} -- the snap uses true "
+                  f"flux, so it can reach into a blanked region. Re-run with --force to "
+                  f"re-mark it.")
 
+    sci_path = marked['sci_path']
     marked_hdr = fits.getheader(sci_path)
 
     # Broadcast THROUGH SKY, not by copying arcsec (see reproject_positions). Each band gets
@@ -819,41 +1059,34 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
                                                                  positions))
 
         # Does this band's own image actually sit where the marked band says it does? A
-        # broadcast cannot fix a misregistered band; it can only be honest about it.
+        # broadcast cannot fix a misregistered band; it can only be honest about it. The
+        # check is FIELD SOURCES (band_tie), not a deflector centroid: a deflector estimate
+        # reads arc light as an offset wherever the arcs rival the lens light.
         tie = None
         if filt != display_filt:
             tie = band_tie(display_dir, display_prefix, stamp_dir, prefix)
-            how = (f"median of {tie['n']} field sources, scatter {tie['scatter_mas']:.0f} mas"
-                   if tie['method'] == 'field sources' else
-                   f"lens core -- only {tie['n']} field source(s) outside "
-                   f"{TIE_EXCLUDE_ARCSEC:g}\", so check the overlay by eye")
             if tie['mas'] is None:
-                print(f"  NOTE: {filt} tie to {display_filt} NOT checked -- {tie['n']} field "
-                      f"source(s) and no lens-core centroid")
+                print(f"  {filt}: band tie unmeasured (too few field sources and the core "
+                      f"centroid failed)")
             elif tie['mas'] / (band_ps * 1000.0) > 1.0:
                 print(f"  WARNING: {filt} is MISREGISTERED against {display_filt} by "
                       f"{tie['mas']:.0f} mas = {tie['mas']/(band_ps*1000.0):.2f} {filt} px "
-                      f"({how}). The broadcast positions are correct on SKY but will sit "
-                      f"that far off this band's images. Fix the astrometry, don't re-mark.")
-            else:
-                print(f"  {filt} tie to {display_filt}: {tie['mas']:.0f} mas "
-                      f"({tie['mas']/(band_ps*1000.0):.2f} px; {how})")
+                      f"({tie['method']}, n={tie['n']}). The broadcast positions are correct "
+                      f"on SKY but will sit that far off this band's images. Fix the "
+                      f"astrometry, don't re-mark.")
 
         json_path = os.path.join(stamp_dir, f'{prefix}_positions.json')
         positions_io.write_sets(band_sets, json_path)
-        # The {prefix}_positions.png QC overlays are drawn at the END of the run, in the
-        # background (background_renders): each needs an isophote fit (~7 s a SW band), and
-        # done here they kept the closed window frozen for ~20 s a lens (2026-11-02).
+        # The QC overlay PNGs are NOT drawn here: an isophote fit per band between one GUI
+        # and the next froze the window ~20 s a lens. They are rebuilt from the JSONs just
+        # written, in one detached process at the end of the run (background_renders).
         written.append({'filt': filt, 'prefix': prefix,
                         'reprojection_shift_mas': round(shift_mas, 2),
-                        'band_tie_mas': (None if tie is None or tie['mas'] is None
-                                         else round(tie['mas'], 1)),
-                        'band_tie_px': (None if tie is None or tie['mas'] is None
-                                        else round(tie['mas'] / (band_ps*1000.0), 3)),
-                        'band_tie_scatter_mas': (None if tie is None or tie['scatter_mas'] is None
-                                                 else round(tie['scatter_mas'], 1)),
-                        'band_tie_n_sources': None if tie is None else tie['n'],
-                        'band_tie_method': None if tie is None else tie['method']})
+                        'band_tie_mas': (None if not tie else tie['mas']),
+                        'band_tie_px': (None if not tie or tie['mas'] is None
+                                        else round(tie['mas'] / (band_ps * 1000.0), 3)),
+                        'band_tie_method': (None if not tie else tie['method']),
+                        'band_tie_n_sources': (None if not tie else tie['n'])})
         extra = '' if filt == display_filt else f'  (+{shift_mas:.0f} mas vs a raw copy)'
         print(f"  wrote {json_path}{extra}")
 
@@ -866,8 +1099,13 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
             'positions_arcsec_by_set': [[[round(y, 6), round(x, 6)] for (y, x) in s_]
                                         for s_ in sets]} if len(sets) > 1 else {}),
         'marked_filt': display_filt,
+        # Which band's panel each position was CLICKED in (the marked band's frame is what
+        # is stored; a click on another band snapped on that band's flux and hopped here
+        # through the WCS). Same flattened order as positions_arcsec.
+        'clicked_filts': positions_io.flatten(clicked_filts),
+        'display_bands': [b['filt'] for b in bands],
         'marked_prefix': display_prefix,
-        'drizzle_pass': 'single',
+        'drizzle_pass': make_masks.stamp_pass_of(display_dir, display_prefix),
         'pixel_scale_arcsec': round(pixel_scales, 6),
         'snap_radius_px': search_box_size,
         'snap_moved_px_max': (round(max(moved)/pixel_scales, 2) if moved else None),
@@ -884,6 +1122,13 @@ def process_lens(lens, filt_dirs, sample, requested_filt, drizzle_pass, force,
         'n_positions_on_contaminant': n_on_mask,
         'broadcast_to': written,
     })
+    # One record per lens, keyed on the MARKED band: a re-mark on a different band than the
+    # record was made under (e.g. an old deliberately-empty record on f814W, re-marked on the
+    # primary band by the all-bands GUI) would otherwise leave the stale record in place,
+    # describing a product the broadcast just overwrote.
+    for dropped in info_json.prune_lens_keys(POSITIONS_JSON, sample, lens, display_filt):
+        print(f"  NOTE: dropped the stale {dropped} record from "
+              f"{os.path.basename(POSITIONS_JSON)} (superseded by the {display_filt} mark)")
     return True
 
 
@@ -891,37 +1136,51 @@ def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--sample', type=mast_target_names.sample_arg, default=None,
-                   help='sample subdirectory of data/stamps/ (default: the sample --lens is in, '
-                        f'else {mast_target_names.DEFAULT_SAMPLE})')
+                   help='sample subdirectory of data/stamps/. Default: with --lens, the '
+                        'lens\'s own sample (each lens is in exactly one); without --lens, '
+                        f'{mast_target_names.DEFAULT_SAMPLE}')
     p.add_argument('--lens', default=None,
-                   help='restrict to one lens; default every lens with stamps in --sample')
+                   help='restrict to one lens (no --sample needed -- it is resolved from '
+                        'the roster); default every lens with stamps in --sample')
     p.add_argument('--filt', default=None,
                    help='force which band you mark on (e.g. f606W); default the best '
-                        'available band per lens (f814W>f606W>f555W>f160W>...). The marked '
+                        'available band per lens (f475X>f814W>f606W>f555W>f160W>...). The marked '
                         'positions are broadcast to every band regardless')
     p.add_argument('--pass', dest='drizzle_pass', choices=['auto', 'cr', 'nocrrej'],
                    default='auto',
                    help="which stamp pass to mark on, matching make_stamps.py/make_masks.py: "
-                        "accepted for symmetry with the HST repo; JWST has a single "
-                        "drizzle pass, so it changes nothing")
+                        "'auto' (default) uses the band's science stamp (stamp<S>_*: the CR pass, "
+                        "or the no-CR pass where none exists, F160W); 'cr'/'nocrrej' ask for one pass")
     p.add_argument('--size', type=float, default=None,
-                   help=f'stamp tree to mark positions in (default {stamp_paths.DEFAULT_SIZE:g}", '
-                        'data/stamps/ -- the git-tracked tree; the hand-marked '
-                        '_positions.json is non-regenerable, like masks, so it belongs here. '
-                        'Its _positions.png is a QC view of that JSON and IS regenerable '
-                        '(--overlays-only), so it is gitignored)')
+                   help='stamp size in arcsec (default: each lens\'s modelling size, its stamp_size in '
+                        'info/samples/lens_samples.json, else 12"). Only modelling-size stamps are '
+                        'tracked, so another size is skipped unless --include-ignored')
     p.add_argument('--force', action='store_true', default=False,
                    help='re-mark a lens that already has positions (default: skip it)')
-    p.add_argument('--snap-radius', '--search-box-size', dest='search_box_size', type=int, default=1,
-                   help='each double-click snaps to the brightest pixel (true flux) within this many '
-                        'px of the clicked pixel, a disc (default 1: the clicked pixel or one of its '
-                        '4 neighbours; 0 = no snap). Lowered from 2 on 2026-11-02, when the old '
-                        'al.Clicker box (asymmetric, up to 2.8 px) was replaced. Each click prints '
-                        'how far it moved. --search-box-size is the old name')
+    p.add_argument('--snap-radius', '--search-box-size', dest='snap_radius', type=int,
+                   default=SNAP_RADIUS_DEFAULT,
+                   help='radius in pixels of the brightest-pixel snap DISC around each '
+                        'double-click (snap_click; default 1). The snap was al.Clicker\'s '
+                        'box until 2026-11-28: it rounded the click to a pixel corner on '
+                        'these even-sided stamps and searched an asymmetric box, so a click '
+                        'could move further one way than the other. 1 snaps only to the '
+                        'immediate neighbours; use 2 to catch the peak from a coarse click, '
+                        'or 0 to take the click as-is. Each click prints how far it actually '
+                        'moved, and the per-lens max is recorded in the provenance')
     p.add_argument('--display', choices=['snr', 'sci'], default='snr',
                    help="image to click on: 'snr' (default) = signal/noise (tracks "
                         "significance given the non-uniform noise map); 'sci' = raw signal. "
                         "Snap always uses true flux; choice does not affect saved positions")
+    p.add_argument('--stretch', choices=list(make_masks._STRETCHES), default='asinh',
+                   help='intensity stretch for the DISPLAYED image only (asinh default shows '
+                        'bright cores and faint arcs together)')
+    p.add_argument('--asinh-a', type=float, default=0.1,
+                   help='asinh softening (smaller = stronger stretch; --stretch asinh only)')
+    p.add_argument('--vmin-percent', type=float, default=0.5,
+                   help='lower clip percentile for the display stretch (default 0.5, the '
+                        'dataset QC subplots\' PercentileInterval(99))')
+    p.add_argument('--vmax-percent', type=float, default=99.5,
+                   help='upper clip percentile for the display stretch (default 99.5)')
     p.add_argument('--mask-center', type=float, default=0.0, metavar='ARCSEC',
                    help='blank a disc of this radius (arcsec) at the stamp centre in the '
                         'DISPLAYED image, to hide the deflector light that otherwise drowns '
@@ -955,6 +1214,34 @@ def main():
                         'both are the same sky on the same arcsec extent, so a click on '
                         'either snaps identically. --no-side-by-side gives the single '
                         'subtracted panel')
+    p.add_argument('--all-bands', action=argparse.BooleanOptionalAction, default=True,
+                   help='show EVERY band of the lens, one column per band, each with its '
+                        'as-observed and subtracted views (default on, 2026-11-17), and let '
+                        'a double-click on ANY panel snap on that band\'s true flux; the '
+                        'position is stored in the marked band\'s frame through the two '
+                        'bands\' WCS (the same hop the broadcast uses). This is what lets '
+                        'you mark an image in the band where it is actually visible '
+                        '(e.g. f555W) instead of only the highest-priority one. '
+                        '--no-all-bands shows the marked band alone, the pre-2026-11-17 '
+                        'behaviour. Display-only difference; the saved positions are the '
+                        'same sky either way')
+    p.add_argument('--zoom', action=argparse.BooleanOptionalAction, default=True,
+                   help='crop every GUI panel to the central --zoom-width arcsec square '
+                        '(default on). The images of a galaxy-scale lens sit within ~3" of '
+                        'the deflector, so a full 12" (or 20") stamp makes them tiny on '
+                        'screen. Display only -- the snap sees the whole frame regardless. '
+                        'Automatically OFF on multi_galaxy lenses (the group needs the '
+                        'full stamp), with a printed note')
+    p.add_argument('--zoom-width', type=float, default=7.0, metavar='ARCSEC',
+                   help='side of the zoomed display square in arcsec (default 7.0; '
+                        '--zoom only)')
+    p.add_argument('--colour', action=argparse.BooleanOptionalAction, default=True,
+                   help='show a Lupton RGB colour panel of all the lens\'s bands as the '
+                        'left column -- the raw fluxes in the as-observed row and the '
+                        'isophote residuals in the subtracted row (default on; 2026-11-17). '
+                        'Colour is the discriminant between blue lensed images and the red '
+                        'deflector. Clickable like any panel (snaps on the marked band\'s '
+                        'flux). Inactive on a single-band lens. --no-colour disables')
     p.add_argument('--hide-masked', action=argparse.BooleanOptionalAction, default=True,
                    help="BLANK this band's already-masked contaminants "
                         '(stamp12_mask.fits) in the DISPLAY, outlining what was hidden, '
@@ -983,13 +1270,14 @@ def main():
     p.add_argument('--include-ignored', action='store_true', default=False,
                    help='also offer bands whose stamp directory is GITIGNORED. Off by '
                         'default: such a band is not a science product (the three 420 s '
-                        'SLACS SNAP f814W diagnostics are why the rule exists), and hand-marked '
+                        'SLACS SNAP f814W diagnostics, since deleted, are why the rule exists), and hand-marked '
                         'positions written there are non-regenerable and invisible to every '
                         'clone. This guard exists because it already happened -- J1538+5817 '
                         'was MARKED on its SNAP f814W band and broadcast from there across a '
                         '688 mas (13.8 px) misregistration; both copies were deleted 2026-09-22.')
     a = p.parse_args()
     mast_target_names.resolve_sample(p, a, default=mast_target_names.DEFAULT_SAMPLE)
+    sample = a.sample
 
     make_masks.STAMP_SIZE = a.size
     root = stamp_paths.stamps_root(ws_path)
@@ -998,24 +1286,21 @@ def main():
     # mark once and broadcast across the lens's bands.
     lens_filts = {}
     for lens, filt, stamp_dir in make_masks.discover_targets(
-            root, a.sample, a.lens, None,     # filt=None: consider all bands, pick best below
+            root, sample, a.lens, None,       # filt=None: consider all bands, pick best below
             include_ignored=a.include_ignored):
         lens_filts.setdefault(lens, {})[filt] = stamp_dir
 
     if not lens_filts:
-        raise SystemExit(f"no stamps found under {root} for sample {a.sample} matching "
+        raise SystemExit(f"no stamps found under {root} for sample {sample} matching "
                          f"lens={a.lens!r}")
 
     print(f"{len(lens_filts)} lens(es) to process")
 
-    changed = []                      # lenses whose positions overlays to draw at the end
     if a.rebroadcast:
         total = 0
         for lens in sorted(lens_filts):
-            n = rebroadcast(lens, lens_filts[lens], a.sample, a.drizzle_pass, a.vmax_value)
-            total += n
-            if n:
-                changed.append(lens)
+            total += rebroadcast(lens, lens_filts[lens], sample, a.drizzle_pass, a.stretch,
+                                 a.vmin_percent, a.vmax_percent, a.asinh_a, a.vmax_value)
         print(f"\nDone: {total} band(s) re-derived through the WCS")
         return
 
@@ -1023,7 +1308,9 @@ def main():
         total = 0
         for lens in sorted(lens_filts):
             print(f"\n{lens}")
-            total += rebuild_overlays(lens, lens_filts[lens], a.drizzle_pass, a.vmax_value)
+            total += rebuild_overlays(lens, lens_filts[lens], a.drizzle_pass, a.stretch,
+                                      a.vmin_percent, a.vmax_percent, a.asinh_a,
+                                      a.vmax_value)
         print(f"\nDone: {total} QC overlay(s) rebuilt from the positions JSONs")
         return
 
@@ -1033,18 +1320,21 @@ def main():
                 else 'none' if a.subtract_radial is False else 'isophote')
     subtract = None if subtract == 'none' else subtract
     made = skipped = 0
+    changed = []
     for lens in sorted(lens_filts):
-        if process_lens(lens, lens_filts[lens], a.sample, a.filt, a.drizzle_pass, a.force,
-                        a.search_box_size, a.display,
+        if process_lens(lens, lens_filts[lens], sample, a.filt, a.drizzle_pass, a.force,
+                        a.snap_radius, a.display, a.stretch,
+                        a.vmin_percent, a.vmax_percent, a.asinh_a,
                         a.mask_center, a.vmax_value, subtract,
-                        a.side_by_side, a.hide_masked):
+                        a.side_by_side, a.hide_masked, a.all_bands, a.zoom, a.zoom_width,
+                        a.colour):
             made += 1
             changed.append(lens)
         else:
             skipped += 1
 
     print(f"\nDone: {made} lens(es) marked, {skipped} skipped")
-    background_renders(a.sample, changed, a.vmax_value)
+    background_renders(sample, changed, a.vmax_value)
 
 
 if __name__ == '__main__':

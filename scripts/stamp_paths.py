@@ -228,6 +228,26 @@ def lens_stamp_dir(ws_path, sample, lens):
     return lens_dir_in(stamps_root(ws_path), sample, lens)
 
 
+def lens_dir(ws_path, layer, sample, lens):
+    """data/<layer>/<sample>/[<category>/]<lens> -- the HST repo's name for this lookup (the
+    merged GUI tools call `lens_dir`). The JWST layout has no band_mode level and the category
+    only for a sample with lens_categories (lens_dir_in)."""
+    return lens_dir_in(os.path.join(ws_path, 'data', layer), sample, lens)
+
+
+def stamp_pass(sci_path):
+    """None -- the CR-pass concept is HST-only (this repo has one pass; `drizzle_pass` records
+    'single'). Exists so the merged GUI tools can record the pass uniformly."""
+    return None
+
+
+def fetch_hint(sample=None, filt=None):
+    """None -- this repo's stamps are still tracked in git (unlike the HST repo's, which ship
+    through Zenodo), so a missing stamp is a not-reduced band, not a download problem. The
+    merged GUI tools print the hint when one is returned."""
+    return None
+
+
 def band_dirs(root, sample, lens=None, filt=None):
     """Every existing <lens>/<FILT> band dir of `sample` under `root`, sorted; `lens`/`filt`
     restrict (filt may be a glob). Lenses come from the roster, so every layout is found."""
