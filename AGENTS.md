@@ -853,6 +853,23 @@ Against the previous shipped PSFs (empirical, or COWLS pooled), new/old FWHM:
 - the undersampled bands broadened: COWLS F115W +9 to +16%, F277W +1 to +8%; B1938+666 +8%;
 - the well-sampled ones narrowed by 1–2%: F444W, F356W, and the few-star SPT SW builds.
 
+**The wing blobs are REAL — the 2026-11-28 recheck, settled (never remove them).** 68/84
+shipped kernels carry small blobs detached from the core at 1.5–2.1e-3 of peak (worst:
+COSJ095914+021219 F150W). They look like contaminants, so they were measured against the
+star-built check kernel: **124/136 blobs (91%) are confirmed present at the same offsets and
+amplitudes in `psf_kernel_empirical.fits`** (36/39 lenses have ≥half their blobs
+star-confirmed), and `psf_kernel_injected.fits` reproduces them too — they are the NIRCam
+hexagonal-pupil diffraction ring nodes, real PSF structure, and zeroing them would remove
+real flux. This is the exact opposite of HST, where the same-looking blobs are absent from
+the injected model, carry bootstrap error comparable to their amplitude, sit at scattered
+non-axial positions with no cross-lens clustering, and were zeroed once and for all (see the
+HST repo's AGENTS.md, *The 2026-11-28 PSF wing recheck*; figures in its
+`diagnostics/psf_recheck/`). Asymmetry settled too: on F444W the empirical CHECK kernel has
+its own star-stack noise blobs where the shipped injected kernel has none — noise in the
+check product, not in the shipped kernel. **The connectivity backstop
+(`remove_detached_components`) is HST-only; do NOT port it here.** In the merged framework it
+is a per-instrument config (HST on, JWST off). Do not reopen this without new data.
+
 **Model tier** (`make_psf_inject.py`; the HST repo's route, which it made canonical there):
 - tweakreg is re-run on the band's real cal frames, in the recorded order (the rootnames in
   `lens_products.json`). It goes through an Image3Pipeline built from `reduce_nircam.image3_steps`
