@@ -21,8 +21,9 @@ COWLS prime/multi_galaxy categories split into prime/multi_galaxy/limited/comple
 - **Only spectroscopic redshifts count as confirmed.** Photometric ones are labelled wherever
   they appear. COWLS: 14 spectroscopic and 3 photometric lens redshifts, 6 spectroscopic source
   redshifts (2026-11-07 literature completion; AGENTS.md *Lens samples*).
-- **GUIs:** North up, East left, with one image look. Positions snap within 1 px and `z` undoes
-  (AGENTS.md *Masks, arc masks, positions, QC*).
+- **GUIs (merged byte-identical with the HST repo, 2026-11-28):** North down, East left (the
+  HST convention everywhere since then), one image look. Positions snap within a 1-px disc and
+  `z` undoes (AGENTS.md *The 2026-11-28 GUI merge* and *Masks, arc masks, positions, QC*).
 - **Every lens has a primary band chosen by eye** (`best_band_visual`; B1938+666 F115W, both SPT
   lenses F444W, every COWLS lens). Every band of every lens has a contaminant mask, and every
   lens except COSJ095920+015851 (deliberately) has image positions.
