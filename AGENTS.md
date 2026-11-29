@@ -870,6 +870,25 @@ check product, not in the shipped kernel. **The connectivity backstop
 (`remove_detached_components`) is HST-only; do NOT port it here.** In the merged framework it
 is a per-instrument config (HST on, JWST off). Do not reopen this without new data.
 
+**Re-verified from scratch, 2026-11-29 (the final PSF audit; `diagnostics/psf_final_audit/`,
+gitignored — `audit.py` regenerates).** All 80 shipped kernels pass the fresh physical and
+bookkeeping sweep: unit sum, peak at array centre, EE monotone to −0.005, FWHM inside the
+documented per-filter ranges, calibrated charge diffusion in every record, ≥12 phase stars
+in every injection, err maps present/positive/shape-matched (`model_vs_stars+phase`,
+fractions 0.008–0.037), trimmed = renormalised central crop, records match files. The blob
+verdict was re-measured with fresh code and now stands on three independent lines of
+evidence: (a) on the 52 kernels that have an empirical check sidecar, **132/136 blobs (97%)
+are star-confirmed** at the same offsets and amplitudes; (b) the 28 kernels without a
+sidecar (92 blobs, locally unconfirmable) carry the same population — median radius 13.6 px
+vs 13.4 px, median amplitude 1.2e-3 vs 1.2e-3; (c) **the blob radius scales linearly with
+wavelength**: median r/λ = 0.285–0.294″/µm across F115W→F356W — the signature of diffraction
+structure, not a pixel-fixed detector artefact. Literature cross-checks: STPSF's own docs
+call the charge-diffusion sigma a placeholder "to be updated based on comparisons with data"
+(SW 0.0062″, LW 0.018″ defaults; our calibrated 0.0084/0.0205 are exactly the invited
+tuning); OVERDIST in stpsf 2.2.0 verifiably carries IPC (compared with `add_ipc=False`:
+~1% of peak locally, FWHM-neutral); HybPSF (Nie+2024, AJ 167, 58) independently validates a
+model+data hybrid PSF route for NIRCam. No defects found on the JWST side.
+
 **Model tier** (`make_psf_inject.py`; the HST repo's route, which it made canonical there):
 - tweakreg is re-run on the band's real cal frames, in the recorded order (the rootnames in
   `lens_products.json`). It goes through an Image3Pipeline built from `reduce_nircam.image3_steps`
