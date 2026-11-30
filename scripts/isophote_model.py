@@ -65,7 +65,7 @@ def isophote_subtract(image, pixel_scale, exclude=None, centre=None, refine_cent
     for sma0, eps, pa in STARTS:
         try:
             geometry = EllipseGeometry(x0=cx - x0, y0=cy - y0, sma=sma0 / pixel_scale, eps=eps, pa=pa)
-            isolist = Ellipse(np.ma.masked_array(sub, mask=smsk), geometry).fit_image(
+            isolist = Ellipse(np.ma.masked_array(sub, mask=smsk), geometry=geometry).fit_image(
                 sma0=sma0 / pixel_scale, minsma=1, maxsma=half - 3, step=step, fix_center=True,
                 maxgerr=1.0, maxit=maxit)
             if len(isolist) < 3:

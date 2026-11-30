@@ -51,6 +51,13 @@ HST repo there is no pass tag at all.
 """
 import os
 import sys
+import warnings
+
+from astropy.wcs import FITSFixedWarning
+
+# MAST headers carry OBSGEO-X/Y/Z cards that astropy 'obsfix'-rewrites to OBSGEO-L/B/H on
+# every WCS() call; the fix is harmless, so silence the per-call FITSFixedWarning (2026-11-30).
+warnings.simplefilter('ignore', FITSFixedWarning)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
