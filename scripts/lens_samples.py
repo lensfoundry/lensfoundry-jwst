@@ -42,6 +42,21 @@ LW_FILTERS = ('F277W', 'F356W', 'F444W',
               'F250M', 'F300M', 'F335M', 'F360M', 'F410M', 'F430M', 'F460M', 'F480M')
 NATIVE_SCALE = {'SW': 0.031, 'LW': 0.063}       # arcsec/pix, NIRCam instrument handbook
 
+# lensfoundry-core policy declarations (the defaults are the HST repo's behaviour, so only
+# the JWST differences are named; see the core package's make_stamps docstring):
+#   STAMP_SOURCE 'i2d'   -- stamps are cut from the *_i2d.fits SCI/ERR/WHT extensions, not
+#                           a drizzle pass's sci/wht pair
+#   CORR_SCHEMA 'channel' -- info/overrides/noise_corr_factors.json is keyed per channel
+#                           then filter, sample-gated (not the HST instrument layout)
+#   GRID_STEP_ARCSEC      -- the LW output pixel; the grid_nested centring snaps to whole
+#                           LW pixels so the SW/LW stamps stay nested 2:1
+STAMP_SOURCE = 'i2d'
+CORR_SCHEMA = 'channel'
+GRID_STEP_ARCSEC = 0.06
+# block-sum scales for measure_corr_factor (the lensfoundry-core default is the HST tuple);
+# 0.1-0.3" are the source-pixel scales, where the JWST NOISECOR is read (2026-10-04)
+CORR_BLOCKS_ARCSEC = (0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0)
+
 
 class NoMastData(Exception):
     """Zero MAST observations for this lens+filter: an ordinary outcome, kept as its own
@@ -228,6 +243,10 @@ def coord(lens, sample=None):
     import astropy.units as u
     e = entry(lens, sample)
     return SkyCoord(e['ra'] * u.deg, e['dec'] * u.deg, frame='icrs')
+
+
+# The lensfoundry-core seam name for coord() (make_stamps cuts about the catalogue position).
+catalogue_coord = coord
 
 
 def deflector_coord(lens, sample=None):
