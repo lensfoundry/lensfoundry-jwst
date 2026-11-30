@@ -26,7 +26,9 @@ COWLS prime/multi_galaxy categories split into prime/multi_galaxy/limited/comple
   `z` undoes (AGENTS.md *The 2026-11-28 GUI merge* and *Masks, arc masks, positions, QC*).
 - **Every lens has a primary band chosen by eye** (`best_band_visual`; B1938+666 F115W, both SPT
   lenses F444W, every COWLS lens). Every band of every lens has a contaminant mask, and every
-  lens except COSJ095920+015851 (deliberately) has image positions.
+  lens except COSJ095920+015851 (deliberately) has image positions — the 2026-11-30
+  reinvestigation confirms that decision: its SE arc is real and COWLS II-modelled, but the
+  counter-image is absorbed by core-subtraction systematics, so there is no markable pair.
 - **QC grids exist for every sample** (`data/qc/<sample>/`, 2026-11-27): signal/noise/S/N per
   filter (`make_qc_grids.py`) plus a PSF kernel grid per filter (`make_psf_grids.py`).
 
@@ -34,24 +36,30 @@ COWLS prime/multi_galaxy categories split into prime/multi_galaxy/limited/comple
 
 These are judgement calls, recorded with the evidence so far.
 
-- **COSJ095953+023319, position 2 (the SE blob, 1.13" E, 1.30" S).** It is kept as image 2 of
-  set 1, but the evidence is against it being an image of the same source as images 0 and 1.
-  - Its colours differ from theirs by ~1 mag in each of F115W−F150W, F150W−F277W and
-    F277W−F444W, in model-free apertures.
-  - Its long axis lies 58–74° from the tangential direction, i.e. roughly radial, in all four
-    bands, while images 0 and 1 are tangential to within 8–21°.
-  - The bright galaxy 2.45" W, stretched tangentially, does not fit as its counter-image either:
-    the geometry would need θ_E ≈ 2.1", against 1.44".
-  - Options: drop it, or move it to its own set (key 2) and let a model decide.
+- **COSJ095953+023319 — RESOLVED 2026-11-30.** The SE blob from the original set is fully
+  covered by the contaminant mask — a deliberately masked blue interloper, radially
+  elongated, absent from COWLS II's model — so it stays out (its stale
+  `n_positions_on_contaminant: 0` record notwithstanding). Sam's re-mark was verified on the
+  stamps: mark 0 = the NW bright image knot (peak within 0.05″, S/N 89–139), mark 1 = the SW
+  fold knot (0.08″, S/N 81–118), mark 2 = the lens core (the intended central-image marker).
+  The knots share one red source colour (+0.8 / +0.9..1.5 / +0.4, AB
+  F115W−F150W / F150W−F277W / F277W−F444W).
 - **COSJ095953+023319, coverage edge.** In F444W a 2|4-exposure edge runs within ~0.1" of the
-  lens core. Image 0 lies on the 2-exposure side.
+  lens core. The NW image lies on the 2-exposure side.
   - The noise map is right; it is real depth.
-  - The PSF kernel matches the 4-exposure side. Image 0's resampled PSF differs by ~1.5% in
-    F444W, more in SW.
+  - The PSF kernel matches the 4-exposure side. The NW image's resampled PSF differs by ~1.5%
+    in F444W, more in SW.
   - A second kernel for that side is possible if it matters (AGENTS.md *Lens samples*, coverage
     edges).
-- **COSJ100119+014849.** Set 1 holds three images around the second lens. The edge-on disc's
-  own faint arc, ~1.6" NE, has no counter-image found, so it has no positions. Keep it unmasked.
+- **COSJ100119+014849 — RESOLVED 2026-11-30.** The disc's "faint arc with no counter-image"
+  is the disc lens's giant cusp arc, the dominant feature in COWLS II's lens-subtracted
+  panels — and Sam's m4 click on it (+1.305E, +0.855N, S/N 15) is correct. All five marks
+  sit on real features: m0 (+0.33, −1.53) S/N 29–30, m1 (+0.69, −0.99) S/N 45–64 near the
+  second-lens knot (COWLS II's image at (+0.96, −1.26), 0.19″ away), m2/m3 on the disc's
+  E-tip smudge (+1.275, −0.585) / (+1.485, −0.525) — 0.22″ apart on the same smudge, keep
+  both only if the model wants two knots — and m4 the NE arc. COWLS II's positions match m1,
+  the E-tip smudge and m4 within 0.03–0.19″. There is no confirmed small-ring image set
+  around the secondary; the set reads as the disc's cusp system.
 - **COSJ100013+023424.** Extra-galaxy centres sit on the S nucleus and the NE knot.
   - Light-scaled estimates put their Einstein radii at ~0.43" and ~0.22"; both perturb the
     images well above the position precision.
