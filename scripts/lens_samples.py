@@ -57,6 +57,49 @@ GRID_STEP_ARCSEC = 0.06
 # 0.1-0.3" are the source-pixel scales, where the JWST NOISECOR is read (2026-10-04)
 CORR_BLOCKS_ARCSEC = (0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0)
 
+# lensfoundry-core make_psf policy (defaults are again the HST repo's; see the core
+# package's make_psf docstring):
+#   PSF_MODEL_ROUTE 'jwst' -- inject-STPSF first (not the analytic model tier + hybrid)
+#   PSF_TRIM_THRESHOLD     -- 3e-4: 1e-3 kept only 95% of the F115W flux (2026-10-04)
+#   PSF_BASE               -- fwhm_tol_hi 1.15 (tightened against the resampled-model gate)
+#   PSF_INSTR              -- the NIRCAM/SW + NIRCAM/LW default rows
+#   PSF_SATLEVEL           -- no mosaic-peak gate (ramp-flagged NaN holes)
+#   PSF_FWHM_ARCSEC / PSF_GATE_FWHM_ARCSEC -- per-filter gate FWHMs: the resampled-model
+#                           twins where measured, else the JDox values with the looser
+#                           1.4 tolerance
+PSF_MODEL_ROUTE = 'jwst'
+PSF_TRIM_THRESHOLD = 3e-4
+PSF_BASE = {'fwhm_tol_hi': 1.15}
+PSF_INSTR = {
+    # NIRCam at the repo's output scales (SW 0.03", LW 0.06"; reduce_nircam.DEFAULT_SCALE).
+    # psf_fwhm is the per-filter PSF FWHM in OUTPUT pixels (JDox NIRCam point-spread
+    # functions: F115W 0.040", F150W 0.050", F200W 0.066", F277W 0.092", F356W 0.116",
+    # F444W 0.145"); resolve_params picks the filter's value from PSF_GATE_FWHM_ARCSEC /
+    # PSF_FWHM_ARCSEC below. The SW bands are undersampled (1.3-2.2 px), so oversample=2 is
+    # the floor, not a choice. star_size is set so the stamp spans ~2.4" at either scale
+    # (SW 81 px, LW 41 px): subtract_pedestal reads its "background" from the outer quarter
+    # of the stamp, and at 41 px SW that annulus (0.45-0.6") still holds real PSF wing light
+    # (~3e-4 of peak per pixel), which was being subtracted -- the B1938+666 F115W kernel
+    # came out with 2% of its flux in negative wings and 6% too much in the core
+    # (2026-10-03). At 81 px the annulus sits at 0.9-1.2" and the pedestal is < 1e-4.
+    'NIRCAM/SW': dict(fwhm=2.0, psf_fwhm=1.7, oversample=2, star_size=81, max_stars=25,
+                      min_sep=25.0, sharplo=0.2, sharphi=1.0, roundlo=-0.7, roundhi=0.7),
+    'NIRCAM/LW': dict(fwhm=2.2, psf_fwhm=2.0, oversample=2, star_size=41, max_stars=25,
+                      min_sep=25.0, sharplo=0.2, sharphi=1.0, roundlo=-0.7, roundhi=0.7),
+}
+# Saturation: NIRCam saturated pixels are flagged in the ramp (DQ SATURATED -> DO_NOT_USE on
+# full saturation) and come out of resample as NaN holes, which the shape gate rejects; a
+# partially saturated star has its first groups used and a correct slope. No mosaic-peak
+# gate is possible in MJy/sr without the per-frame exposure, so None.
+PSF_SATLEVEL = {'NIRCAM/SW': None, 'NIRCAM/LW': None}
+PSF_FWHM_ARCSEC = {'F070W': 0.030, 'F090W': 0.034, 'F115W': 0.040, 'F150W': 0.050, 'F200W': 0.066,
+                   'F277W': 0.092, 'F356W': 0.116, 'F444W': 0.145}
+# The selection gate's reference: _fit_stamp_shape's FWHM of the injected (resampled) model
+# kernel at the repo's output scales, with the calibrated charge diffusion (2026-10-31, SPT0418-47;
+# lenses agree to +-1%). A filter not listed falls back to the JDox FWHM with the old 1.4 tolerance.
+PSF_GATE_FWHM_ARCSEC = {'F115W': 0.058, 'F150W': 0.064, 'F200W': 0.075, 'F277W': 0.129,
+                        'F356W': 0.145, 'F444W': 0.164}
+
 
 class NoMastData(Exception):
     """Zero MAST observations for this lens+filter: an ordinary outcome, kept as its own
