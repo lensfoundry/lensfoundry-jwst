@@ -54,3 +54,6 @@ info/provenance/lens_exports.json
 /.kimi-code/AGENTS.md
 /.kimi-code/local.toml
 info/**/*.lock
+
+# Zenodo release staging (make_release_zips.py output; the record itself is the archive)
+/release/
