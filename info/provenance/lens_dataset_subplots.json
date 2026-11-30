@@ -283,7 +283,7 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.03,
-                "frac_masked": 0.293519,
+                "frac_masked": 0.304844,
                 "variant": "standard",
                 "output": "data/stamps/cowls-mahler/multi_galaxy/COSJ095955+021900/F115W/stamp12_dataset.png"
             },
@@ -513,7 +513,7 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.141475,
+                "frac_masked": 0.1489,
                 "variant": "standard",
                 "output": "data/stamps/cowls-mahler/complex/COSJ100024+021749/F277W/stamp12_dataset.png"
             },
@@ -523,7 +523,7 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.127975,
+                "frac_masked": 0.131925,
                 "variant": "standard",
                 "output": "data/stamps/cowls-mahler/complex/COSJ100024+021749/F444W/stamp12_dataset.png"
             }
@@ -565,7 +565,7 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.2589,
+                "frac_masked": 0.3012,
                 "variant": "standard",
                 "output": "data/stamps/cowls-mahler/limited/COSJ100025+015245/F444W/stamp12_dataset.png"
             }

@@ -1,40 +1,41 @@
 {
     "lens": "COSJ100024+015334",
     "sample": "cowls-mahler",
-    "primary_band": "F444W",
+    "primary_band": "F277W",
     "primary_band_source": "visual",
-    "best_band_visual": "F444W",
+    "reviewed": false,
+    "best_band_visual": "F277W",
     "best_band_arc_snr": "F444W",
     "theta_e": 0.77,
     "scores": {
         "F115W": {
-            "arc_snr": 19.67,
-            "psf_fwhm_arcsec": 0.0527,
+            "arc_snr": 19.78,
+            "psf_fwhm_arcsec": 0.0613,
             "resolution_factor": 1.0,
-            "score": 19.67,
-            "contaminant_mask": false
+            "score": 19.78,
+            "contaminant_mask": true
         },
         "F150W": {
-            "arc_snr": 30.01,
-            "psf_fwhm_arcsec": 0.0637,
+            "arc_snr": 30.49,
+            "psf_fwhm_arcsec": 0.0666,
             "resolution_factor": 1.0,
-            "score": 30.01,
-            "contaminant_mask": false
+            "score": 30.49,
+            "contaminant_mask": true
         },
         "F277W": {
-            "arc_snr": 112.11,
-            "psf_fwhm_arcsec": 0.1246,
+            "arc_snr": 113.12,
+            "psf_fwhm_arcsec": 0.1317,
             "resolution_factor": 1.0,
-            "score": 112.11,
-            "contaminant_mask": false
+            "score": 113.12,
+            "contaminant_mask": true
         },
         "F444W": {
-            "arc_snr": 137.42,
-            "psf_fwhm_arcsec": 0.1666,
-            "resolution_factor": 0.924,
-            "score": 127.03,
+            "arc_snr": 138.25,
+            "psf_fwhm_arcsec": 0.1648,
+            "resolution_factor": 0.934,
+            "score": 129.15,
             "contaminant_mask": true
         }
     },
-    "how": "best_band_arc_snr: choose_primary_band.py (measured); best_band_visual: choose_best_band.py (by eye)"
+    "how": "best_band_arc_snr: choose_primary_band.py (measured); best_band_visual: choose_best_band.py (by eye). reviewed: the arc_snr choice has been confirmed by eye (visual choices are reviewed by construction)."
 }

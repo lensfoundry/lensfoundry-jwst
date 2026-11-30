@@ -121,8 +121,8 @@
                 "deflector_ra": 149.83391364,
                 "deflector_dec": 1.98102928,
                 "deflector_note": "Lens-light peak, measure_lens_centres.py (2026-11-01): the median smoothed peak of F115W, F150W, F277W, F444W, which agree to 20 mas; +94 mas E, +368 mas N of ra/dec, which stay the mosaics' CRVAL. make_stamps --center auto cuts the stamp here, snapped to the 0.06\" LW grid.",
-                "best_band_visual": "F150W",
-                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-02); the measured best band was F277W.",
+                "best_band_visual": "F444W",
+                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-29); the best arc-S/N band (choose_primary_band.py) was F277W.",
                 "category": "limited"
             },
             "COSJ095921+020638": {
@@ -216,7 +216,7 @@
                 "deflector_dec": 2.57330667,
                 "deflector_note": "Lens-light peak, measure_lens_centres.py (2026-11-01): the median smoothed peak of F115W, F150W, F277W, F444W, which agree to 17 mas; +45 mas E, -145 mas N of ra/dec, which stay the mosaics' CRVAL. make_stamps --center auto cuts the stamp here, snapped to the 0.06\" LW grid.",
                 "best_band_visual": "F444W",
-                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-02); the measured best band was none (arcs too faint to measure).",
+                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-29); the best arc-S/N band (choose_primary_band.py) was none (arcs too faint to measure).",
                 "category": "multi_galaxy",
                 "category_note": "Two compact sources inside the ring carry the lens's colours (within ~0.2 mag in all three colours): a bright one 0.65\" S (0.18\" E, 0.62\" S; as bright as half the core in F444W, a second nucleus or merging companion) and a fainter knot 0.85\" NE (0.52\" E, 0.67\" N). Both sit inside theta_E 1.45\", so their mass is modelled, not masked (2026-11-02)."
             },
@@ -232,8 +232,8 @@
                 "deflector_ra": 150.07694066,
                 "deflector_dec": 2.36075858,
                 "deflector_note": "Lens-light peak, measure_lens_centres.py (2026-11-01): the median smoothed peak of F115W, F150W, F277W, F444W, which agree to 16 mas; +22 mas E, +5 mas N of ra/dec, which stay the mosaics' CRVAL. make_stamps --center auto cuts the stamp here, snapped to the 0.06\" LW grid.",
-                "best_band_visual": "F150W",
-                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-02); the measured best band was F277W.",
+                "best_band_visual": "F444W",
+                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-29); the best arc-S/N band (choose_primary_band.py) was F277W.",
                 "category": "complex"
             },
             "COSJ100024+015334": {
@@ -248,8 +248,8 @@
                 "deflector_ra": 150.10047491,
                 "deflector_dec": 1.89302463,
                 "deflector_note": "Lens-light peak, measure_lens_centres.py (2026-11-01): the median smoothed peak of F115W, F150W, F277W, F444W, which agree to 10 mas; +28 mas E, -17 mas N of ra/dec, which stay the mosaics' CRVAL. make_stamps --center auto cuts the stamp here, snapped to the 0.06\" LW grid.",
-                "best_band_visual": "F444W",
-                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-02); the measured best band was F444W.",
+                "best_band_visual": "F277W",
+                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-29); the best arc-S/N band (choose_primary_band.py) was F444W.",
                 "category": "limited"
             },
             "COSJ100024+021749": {
@@ -265,7 +265,7 @@
                 "deflector_dec": 2.29712812,
                 "deflector_note": "Lens-light peak, measure_lens_centres.py (2026-11-01): the median smoothed peak of F115W, F150W, F277W, F444W, which agree to 10 mas; +20 mas E, -17 mas N of ra/dec, which stay the mosaics' CRVAL. make_stamps --center auto cuts the stamp here, snapped to the 0.06\" LW grid.",
                 "best_band_visual": "F444W",
-                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-02); the measured best band was F150W.",
+                "best_band_visual_note": "Chosen by eye with choose_best_band.py (2026-11-29); the best arc-S/N band (choose_primary_band.py) was F150W.",
                 "category": "complex"
             },
             "COSJ100025+015245": {

@@ -412,15 +412,16 @@
                 "prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.03,
-                "display": "S/N, radial-subtracted + as-observed (F277W mask outlined)",
+                "display": "S/N, radial-subtracted + as-observed (Scribbler arcsinh stretch) (F115W mask outlined)",
+                "bcfill": false,
+                "source": "edited_from_F115W",
+                "n_excluded_px": 48775,
                 "variant": "standard",
-                "source": "accepted_from_F277W",
-                "n_excluded_px": 46963,
                 "brush_width": 0.015,
                 "brush_radius_px": 6,
-                "proposal_from": "F277W",
+                "proposal_from": "F115W",
                 "proposal_px": 46963,
-                "n_added_px": 0,
+                "n_added_px": 1812,
                 "n_erased_px": 0
             },
             "F150W": {
@@ -744,36 +745,33 @@
                 "prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
-                "display": "S/N, radial-subtracted + as-observed (F277W mask outlined)",
-                "variant": "standard",
+                "display": "S/N, radial-subtracted + as-observed (Scribbler arcsinh stretch) (F277W mask outlined)",
+                "bcfill": false,
                 "source": "edited_from_F277W",
-                "n_excluded_px": 5659,
+                "n_excluded_px": 5956,
+                "variant": "standard",
                 "brush_width": 0.03,
                 "brush_radius_px": 6,
                 "proposal_from": "F277W",
-                "proposal_px": 5544,
-                "n_added_px": 115,
+                "proposal_px": 5659,
+                "n_added_px": 297,
                 "n_erased_px": 0
             },
             "F444W": {
                 "prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
-                "display": "S/N, radial-subtracted + as-observed",
+                "display": "S/N, radial-subtracted + as-observed (Scribbler arcsinh stretch) (F444W mask outlined)",
+                "bcfill": false,
+                "source": "edited_from_F444W",
+                "n_excluded_px": 5277,
                 "variant": "standard",
-                "source": "drawn",
-                "n_excluded_px": 5119,
                 "brush_width": 0.03,
-                "brush_radius_px": 8,
-                "recut_2026_11_01": {
-                    "shift_px_col_row": [
-                        0,
-                        0
-                    ],
-                    "n_masked_px_before": 5119,
-                    "n_masked_px_after": 5119,
-                    "how": "shifted by the whole-pixel move of the stamp grid when the stamps were re-cut on the measured lens centre; newly exposed edge pixels copy the edge"
-                }
+                "brush_radius_px": 6,
+                "proposal_from": "F444W",
+                "proposal_px": 5119,
+                "n_added_px": 158,
+                "n_erased_px": 0
             }
         },
         "COSJ100025+015245": {
@@ -826,21 +824,17 @@
                 "prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
-                "display": "S/N, radial-subtracted + as-observed",
+                "display": "S/N, radial-subtracted + as-observed (Scribbler arcsinh stretch) (F277W mask outlined)",
+                "bcfill": false,
+                "source": "edited_from_F277W",
+                "n_excluded_px": 12048,
                 "variant": "standard",
-                "source": "drawn",
-                "n_excluded_px": 10398,
                 "brush_width": 0.03,
-                "brush_radius_px": 11,
-                "recut_2026_11_01": {
-                    "shift_px_col_row": [
-                        -1,
-                        0
-                    ],
-                    "n_masked_px_before": 10398,
-                    "n_masked_px_after": 10356,
-                    "how": "shifted by the whole-pixel move of the stamp grid when the stamps were re-cut on the measured lens centre; newly exposed edge pixels copy the edge"
-                }
+                "brush_radius_px": 6,
+                "proposal_from": "F277W",
+                "proposal_px": 11537,
+                "n_added_px": 847,
+                "n_erased_px": 0
             }
         },
         "COSJ100028+021928": {

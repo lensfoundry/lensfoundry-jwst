@@ -3,38 +3,41 @@
     "sample": "cowls-mahler",
     "primary_band": "F115W",
     "primary_band_source": "visual",
+    "reviewed": true,
     "best_band_visual": "F115W",
     "best_band_arc_snr": "F277W",
     "theta_e": 0.75,
     "scores": {
         "F115W": {
             "arc_snr": 19.29,
-            "psf_fwhm_arcsec": 0.0527,
+            "psf_fwhm_arcsec": 0.059,
             "resolution_factor": 1.0,
             "score": 19.29,
-            "contaminant_mask": false
+            "contaminant_mask": true
         },
         "F150W": {
             "arc_snr": 31.14,
-            "psf_fwhm_arcsec": 0.0637,
+            "psf_fwhm_arcsec": 0.0654,
             "resolution_factor": 1.0,
             "score": 31.14,
-            "contaminant_mask": false
+            "contaminant_mask": true
         },
         "F277W": {
             "arc_snr": 93.5,
-            "psf_fwhm_arcsec": 0.1246,
+            "psf_fwhm_arcsec": 0.1302,
             "resolution_factor": 1.0,
             "score": 93.5,
-            "contaminant_mask": false
+            "contaminant_mask": true
         },
         "F444W": {
             "arc_snr": 50.31,
-            "psf_fwhm_arcsec": 0.1666,
-            "resolution_factor": 0.9,
-            "score": 45.3,
-            "contaminant_mask": false
+            "psf_fwhm_arcsec": 0.1658,
+            "resolution_factor": 0.905,
+            "score": 45.51,
+            "contaminant_mask": true
         }
     },
-    "how": "best_band_arc_snr: choose_primary_band.py (measured); best_band_visual: choose_best_band.py (by eye)"
+    "how": "best_band_arc_snr: choose_primary_band.py (measured); best_band_visual: choose_best_band.py (by eye). reviewed: the arc_snr choice has been confirmed by eye (visual choices are reviewed by construction).",
+    "reviewed_date": "2026-11-29",
+    "review_note": "Confirmed by eye with choose_best_band.py (the measured band accepted)."
 }

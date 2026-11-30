@@ -221,7 +221,7 @@
                 "display_hidden_contaminant_px": 2192,
                 "n_positions_on_contaminant": 0,
                 "broadcast_to": [],
-                "edit_note": "2026-11-02: decided NONE (empty files in every band). The two marked points differed in colour by >1.5 mag (not one source) and neither matched the lensed arc on the SE side (r 0.6-1.0\"), whose counter-image would lie inside the lens core at theta_E 0.45\"."
+                "edit_note": "2026-11-02: decided NONE (empty files in every band). The two marked points differed in colour by >1.5 mag (not one source) and neither matched the lensed arc on the SE side (r 0.6-1.0\"), whose counter-image would lie inside the lens core at theta_E 0.45\". 2026-11-30 reinvestigation confirms with the correct (y,x) reading: the rejected points ARE real features (+0.135,-1.095 and +0.375,+0.525 in (E,N); peaks within 0.05\", S/N 12-26) but their colours differ (+1.02/-0.24/-0.24 vs +0.28/+0.24/+0.04, AB F115W-F150W/F150W-F277W/F277W-F444W) -- not one source -- and neither matches the SE arc (+0.69/+1.17/+0.28). The SE arc is real and COWLS II-modelled; its counter-image (predicted 0.33\" W, 0.37\" S of the deflector, r 0.50\") reads negative in our lens-subtracted maps -- absorbed by subtraction systematics near the core. Empty = no markable pair, not no lens."
             }
         },
         "COSJ095921+020638": {
@@ -463,24 +463,35 @@
                 "positions_arcsec": [
                     [
                         -1.77,
-                        0.63
+                        0.69
                     ],
                     [
-                        0.39,
+                        0.33,
                         1.65
                     ],
                     [
-                        1.23,
-                        -1.17
+                        0.21,
+                        -0.15
                     ]
                 ],
                 "marked_filt": "F444W",
+                "clicked_filts": [
+                    "F444W",
+                    "F444W",
+                    "F444W"
+                ],
+                "display_bands": [
+                    "F115W",
+                    "F150W",
+                    "F277W",
+                    "F444W"
+                ],
                 "marked_prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
-                "search_box_size": 2,
-                "snap_moved_px_max": 1.12,
-                "snap_moved_px_mean": 0.74,
+                "snap_radius_px": 1,
+                "snap_moved_px_max": 1.27,
+                "snap_moved_px_mean": 1.01,
                 "broadcast": "sky (WCS pixel->world->pixel per band)",
                 "display": "S/N, as-observed + isophote-subtracted (contaminants blanked)",
                 "display_mask_center_arcsec": null,
@@ -488,38 +499,35 @@
                 "display_subtract": "isophote",
                 "display_subtract_radial": false,
                 "display_side_by_side": true,
-                "display_hidden_contaminant_px": 5717,
+                "display_hidden_contaminant_px": 6035,
                 "n_positions_on_contaminant": 0,
                 "broadcast_to": [
                     {
                         "filt": "F115W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 12.3,
+                        "band_tie_mas": 12.347614972093021,
                         "band_tie_px": 0.412,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 1,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 1
                     },
                     {
                         "filt": "F150W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 5.9,
+                        "band_tie_mas": 5.91329283236242,
                         "band_tie_px": 0.197,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 1,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 1
                     },
                     {
                         "filt": "F277W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 11.0,
+                        "band_tie_mas": 10.97776378076169,
                         "band_tie_px": 0.183,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 1,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 1
                     },
                     {
                         "filt": "F444W",
@@ -527,11 +535,11 @@
                         "reprojection_shift_mas": 0.0,
                         "band_tie_mas": null,
                         "band_tie_px": null,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": null,
-                        "band_tie_method": null
+                        "band_tie_method": null,
+                        "band_tie_n_sources": null
                     }
-                ]
+                ],
+                "edit_note": "2026-11-30: marks verified against the stamps (positions stored as (y,x), +y South +x West): mark 0 = the NW bright image knot (peak within 0.05\", S/N 89-139), mark 1 = the SW fold knot (0.08\", S/N 81-118), mark 2 = the lens core (the intended central-image marker). The SE blob from the original set is a masked contaminant and stays out. The colour check on the knots: NW blob +0.84/+0.93/+0.48, cluster A +0.81/+1.21/+0.39, cluster B +0.83/+1.36/+0.42 (AB F115W-F150W/F150W-F277W/F277W-F444W) -- one red source."
             }
         },
         "COSJ095955+021900": {
@@ -932,75 +940,57 @@
         },
         "COSJ100024+021749": {
             "F444W": {
-                "n_positions": 2,
+                "n_positions": 4,
                 "positions_arcsec": [
                     [
-                        0.21,
+                        0.33,
                         -0.21
                     ],
                     [
-                        -0.81,
-                        0.45
+                        -0.571,
+                        0.72
+                    ],
+                    [
+                        0.309,
+                        -0.021
+                    ],
+                    [
+                        -0.961,
+                        0.126
                     ]
                 ],
-                "marked_filt": "F444W",
-                "marked_prefix": "stamp12",
-                "drizzle_pass": "single",
-                "pixel_scale_arcsec": 0.06,
-                "snap_radius_px": 1,
-                "snap_moved_px_max": 1.06,
-                "snap_moved_px_mean": 0.7,
-                "broadcast": "sky (WCS pixel->world->pixel per band)",
-                "display": "S/N, as-observed + isophote-subtracted (contaminants blanked)",
-                "display_mask_center_arcsec": null,
-                "display_vmax_value": null,
-                "display_subtract": "isophote",
-                "display_subtract_radial": false,
-                "display_side_by_side": true,
-                "display_hidden_contaminant_px": 5119,
-                "n_positions_on_contaminant": 0,
-                "broadcast_to": [
-                    {
-                        "filt": "F115W",
-                        "prefix": "stamp12",
-                        "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 18.3,
-                        "band_tie_px": 0.609,
-                        "band_tie_scatter_mas": 9.0,
-                        "band_tie_n_sources": 3,
-                        "band_tie_method": "field sources"
-                    },
-                    {
-                        "filt": "F150W",
-                        "prefix": "stamp12",
-                        "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 11.1,
-                        "band_tie_px": 0.369,
-                        "band_tie_scatter_mas": 11.1,
-                        "band_tie_n_sources": 3,
-                        "band_tie_method": "field sources"
-                    },
-                    {
-                        "filt": "F277W",
-                        "prefix": "stamp12",
-                        "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 18.6,
-                        "band_tie_px": 0.309,
-                        "band_tie_scatter_mas": 4.8,
-                        "band_tie_n_sources": 3,
-                        "band_tie_method": "field sources"
-                    },
-                    {
-                        "filt": "F444W",
-                        "prefix": "stamp12",
-                        "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": null,
-                        "band_tie_px": null,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": null,
-                        "band_tie_method": null
-                    }
-                ]
+                "n_sets": 2,
+                "positions_arcsec_by_set": [
+                    [
+                        [
+                            0.33,
+                            -0.21
+                        ],
+                        [
+                            -0.571,
+                            0.72
+                        ]
+                    ],
+                    [
+                        [
+                            0.309,
+                            -0.021
+                        ],
+                        [
+                            -0.961,
+                            0.126
+                        ]
+                    ]
+                ],
+                "clicked_filts": [
+                    "F444W",
+                    "F444W",
+                    "F444W",
+                    "F444W"
+                ],
+                "snap_moved_px_max": null,
+                "snap_moved_px_mean": null,
+                "edit_note": "2026-11-29: corrected by model audit (PyAutoLens-Project v10 mass_multipole dd7283a). Two source sets kept; the optional right-knot counter set was removed after review. Source-plane scatter 0.073/0.001 arcsec."
             }
         },
         "COSJ100025+015245": {
@@ -1233,28 +1223,76 @@
         },
         "COSJ100119+014849": {
             "F277W": {
-                "n_positions": 3,
+                "n_positions": 5,
                 "positions_arcsec": [
+                    [
+                        1.53,
+                        -0.33
+                    ],
                     [
                         0.99,
                         -0.69
                     ],
                     [
-                        0.63,
-                        -1.29
+                        0.585,
+                        -1.275
                     ],
                     [
-                        1.53,
-                        -0.33
+                        0.525,
+                        -1.485
+                    ],
+                    [
+                        -0.855,
+                        -1.305
+                    ]
+                ],
+                "n_sets": 2,
+                "positions_arcsec_by_set": [
+                    [
+                        [
+                            1.53,
+                            -0.33
+                        ],
+                        [
+                            0.99,
+                            -0.69
+                        ],
+                        [
+                            0.585,
+                            -1.275
+                        ]
+                    ],
+                    [
+                        [
+                            0.525,
+                            -1.485
+                        ],
+                        [
+                            -0.855,
+                            -1.305
+                        ]
                     ]
                 ],
                 "marked_filt": "F277W",
+                "clicked_filts": [
+                    "F277W",
+                    "F277W",
+                    "F150W",
+                    "F150W",
+                    "F150W"
+                ],
+                "display_bands": [
+                    "F115W",
+                    "F150W",
+                    "F277W",
+                    "F444W"
+                ],
                 "marked_prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
                 "snap_radius_px": 1,
-                "snap_moved_px_max": 0.87,
-                "snap_moved_px_mean": 0.31,
+                "snap_moved_px_max": 1.44,
+                "snap_moved_px_mean": 0.88,
                 "broadcast": "sky (WCS pixel->world->pixel per band)",
                 "display": "S/N, as-observed + isophote-subtracted (contaminants blanked)",
                 "display_mask_center_arcsec": null,
@@ -1269,21 +1307,19 @@
                         "filt": "F115W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 59.1,
+                        "band_tie_mas": 59.11912850610189,
                         "band_tie_px": 1.971,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 2,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 2
                     },
                     {
                         "filt": "F150W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 41.8,
+                        "band_tie_mas": 41.832360158262595,
                         "band_tie_px": 1.394,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 2,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 2
                     },
                     {
                         "filt": "F277W",
@@ -1291,21 +1327,20 @@
                         "reprojection_shift_mas": 0.0,
                         "band_tie_mas": null,
                         "band_tie_px": null,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": null,
-                        "band_tie_method": null
+                        "band_tie_method": null,
+                        "band_tie_n_sources": null
                     },
                     {
                         "filt": "F444W",
                         "prefix": "stamp12",
                         "reprojection_shift_mas": 0.0,
-                        "band_tie_mas": 17.1,
+                        "band_tie_mas": 17.05732007364429,
                         "band_tie_px": 0.284,
-                        "band_tie_scatter_mas": null,
-                        "band_tie_n_sources": 2,
-                        "band_tie_method": "lens core (fallback)"
+                        "band_tie_method": "lens core (fallback)",
+                        "band_tie_n_sources": 2
                     }
-                ]
+                ],
+                "edit_note": "2026-11-30: all five marks verified on real features (positions stored as (y,x), +y South +x West; (E,N) = (-x,-y)): m0 (+0.33,-1.53) S/N 29-30, m1 (+0.69,-0.99) S/N 45-64 near the second-lens knot, m2 (+1.275,-0.585) and m3 (+1.485,-0.525) on the disc's E-tip smudge (0.22\" apart -- same smudge, keep both only if the model wants two knots), m4 (+1.305,+0.855) = the disc's giant NE arc, S/N 15 -- the 'large arc' click, correct. COWLS II's model positions match m1 (0.19\"), m2/m3's smudge and m4 (0.03-0.16\")."
             }
         },
         "COSJ100121+022740": {
