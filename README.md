@@ -19,7 +19,10 @@ ignore, and roughly where the multiple images are. This repository produces that
 lenses from three JWST programs.
 
 **Most people only need the finished products in `data/stamps/`** — they are in git, so a
-plain clone has them. Re-running the reduction is only needed to change how it was done.
+plain clone has them, and they are also on **Zenodo
+([doi.org/10.5281/zenodo.24670473](https://doi.org/10.5281/zenodo.24670473))**:
+`uv run python scripts/fetch_data.py --sample cowls-mahler` downloads a sample's products
+with integrity checks. Re-running the reduction is only needed to change how it was done.
 
 **Recommended analysis tool: [PyAutoLens](https://github.com/PyAutoLabs/PyAutoLens)**, from
 the [PyAutoLabs](https://github.com/PyAutoLabs) software family. The products are written in

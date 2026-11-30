@@ -1368,6 +1368,29 @@ optional). `mask_radius` is a modelling choice and lives only here.
 `info/provenance/lens_exports.json` records what went where on this machine; it holds absolute local
 paths, so it is gitignored.
 
+## Zenodo data record (`make_release_zips.py`, `make_zenodo_manifest.py`, `fetch_data.py`, 2026-11-30)
+
+```bash
+uv run python scripts/make_manifest.py                 # info/manifest.csv (the index)
+uv run python scripts/make_release_zips.py             # the 15 archives into release/ (gitignored)
+uv run python scripts/fetch_data.py --sample cowls-mahler [--filter F444W]
+uv run python scripts/fetch_data.py --all --check      # verify, download nothing
+```
+
+**The JWST data record is PUBLISHED: concept DOI `10.5281/zenodo.24670473`** (cite this
+one; version DOI `10.5281/zenodo.24670474`, 17 files, 390 MB, 2026-11-30). One archive per
+sample (`<sample>_all.zip`) and one per (sample, filter); the per-filter archives duplicate
+files from the sample archives. `info/zenodo_archives.csv` + `info/zenodo_files.csv` are
+the fetch manifest (per-archive and per-file SHA256, URLs pinned to the version record);
+`make_zenodo_manifest.py` rebuilds them — its `ZENODO_VERSION_URL` names the version record
+id and must be edited when a new data version is published. The stamp products are still
+git-tracked here (unlike the HST repo, untracked 2026-11-27), so `stamp_paths.fetch_hint`
+returns None until the untrack lands; `fetch_data.py` works regardless (it extracts only
+missing/changed files). The record description is generated from the gitignored
+`release/description.md`; metadata edits are free post-publication, any FILE change forces
+a new version. `related_identifiers` still points at the pre-transfer repo URL — update it
+(metadata-only, free) when the repo becomes lensfoundry/lensfoundry-jwst.
+
 ## Data flow and directory layout
 
 ```

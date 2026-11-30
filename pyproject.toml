@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2.3",
     "scipy>=1.17",
     "requests",
+    "pooch>=1.8",
     "crds>=14.0",
     "tqdm>=4.70",
     "autolens>=2026.10.7.1",
