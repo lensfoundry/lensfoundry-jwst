@@ -3,8 +3,8 @@
 Tile every lens's PSF kernel into per-filter QC grids.
 
 Sibling to make_qc_grids.py: same 5-wide grid, same per-filter groups
-(mosaic_groups.py). Reads the trimmed, modelling-ready kernels already written by
-make_psf.py (psf.fits in the band's stamp dir) - nothing is rebuilt. Written to
+(lensfoundry.mosaic_groups). Reads the trimmed, modelling-ready kernels already written by
+lensfoundry.make_psf (psf.fits in the band's stamp dir) - nothing is rebuilt. Written to
 data/qc/<sample>/<FILTER>_psf.png beside the stamp grids.
 
 Kernels are unit-sum normalised by construction (trim_kernel_to_amplitude), so raw
@@ -30,9 +30,9 @@ from astropy.visualization import ImageNormalize, LogStretch
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import info_json
+from lensfoundry import info_json
 import lens_samples
-import mosaic_groups
+from lensfoundry import mosaic_groups
 import stamp_paths
 from make_qc_grids import plot_mosaic, camera_tag
 

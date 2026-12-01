@@ -59,7 +59,7 @@ Without that the flag would be a silent no-op on any band whose rate files alrea
 
 Units: everything stays in MJy/sr (the jwst convention; PHOTMJSR / PIXAR_SR in the header
 convert to DN/s or Jy/pixel). PyAutoLens is unit-agnostic as long as data, noise and the
-PSF normalisation agree, which make_stamps.py guarantees.
+PSF normalisation agree, which lensfoundry.make_stamps guarantees.
 
 CRDS: reference files download themselves on first use into data/reference_files/
 (CRDS_PATH); the context used is recorded in info/provenance/lens_products.json. Pin one with
@@ -81,10 +81,10 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mmap_fits_write
+from lensfoundry import mmap_fits_write
 mmap_fits_write.install()
 import lens_samples
-import info_json
+from lensfoundry import info_json
 import stamp_paths
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -99,7 +99,7 @@ def setup_crds():
     os.makedirs(ref_path, exist_ok=True)
     os.environ.setdefault('CRDS_PATH', ref_path)
     os.environ.setdefault('CRDS_SERVER_URL', 'https://jwst-crds.stsci.edu')
-    # STPSF data (make_psf.py) lives beside it; harmless to set here for every script.
+    # STPSF data (lensfoundry.make_psf) lives beside it; harmless to set here for every script.
     os.environ.setdefault('STPSF_PATH', os.path.join(ref_path, 'stpsf-data'))
 
 
@@ -308,7 +308,7 @@ def mosaic_side(field, scale):
 
 
 def image3_steps(coord, scale, field, tweakreg_mode, lens_first=False):
-    """The Image3 step overrides of the science mosaic. make_psf_inject.py re-runs tweakreg and
+    """The Image3 step overrides of the science mosaic. lensfoundry.make_psf_inject re-runs tweakreg and
     resample from this same dict, so an injected star is resampled exactly as the data were."""
     n = mosaic_side(field, scale)
     tweak = {'skip': True} if tweakreg_mode == 'skip' else {}

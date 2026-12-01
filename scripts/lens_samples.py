@@ -311,14 +311,14 @@ def stamp_size(lens, sample=None):
     """The lens's modelling-stamp side in arcsec (``stamp_size``), or None for the default.
 
     For a lens the default 12" stamp does not suit (B1938+666: a 0.45" ring whose 12" stamp
-    is a third bright neighbours and detector streaks). make_stamps.py cuts it at this size
+    is a third bright neighbours and detector streaks). lensfoundry.make_stamps cuts it at this size
     INTO THE DEFAULT TREE, so the tracked stamp, masks, positions and export need no --size."""
     return entry(lens, sample).get('stamp_size')
 
 
 def set_best_band_visual(lens, band, note, sample=None):
     """Record the band chosen BY EYE for `lens` as `best_band_visual` in lens_samples.json
-    (choose_best_band.py), with a note saying how. Visual inspection only: not necessarily the
+    (lensfoundry.choose_best_band), with a note saying how. Visual inspection only: not necessarily the
     band with the highest arc S/N (that is `best_band_arc_snr` in lens_primary_band.json). The
     file is rewritten in its own format (4-space JSON, non-ASCII kept), so a choice is an
     ordinary one-line diff."""
@@ -380,9 +380,9 @@ def primary_band(lens, sample=None):
     """(band, source): the lens's PRIMARY band -- the one the mask and arc-mask GUIs draw first
     (the other bands start from its mask), the one positions are clicked on, and the one to
     model first. `source` says where it came from:
-      'visual'   `best_band_visual` in lens_samples.json, chosen by eye with choose_best_band.py
+      'visual'   `best_band_visual` in lens_samples.json, chosen by eye with lensfoundry.choose_best_band
                  (always wins). A visual inspection, not necessarily the highest arc S/N;
-      'arc_snr'  `best_band_arc_snr`, choose_primary_band.py's measurement in lens_primary_band.json
+      'arc_snr'  `best_band_arc_snr`, lensfoundry.choose_primary_band's measurement in lens_primary_band.json
                  (arc S/N in the ring annulus, discounted where the PSF under-resolves theta_E);
       (None, None) when neither exists, and callers fall back to their fixed band order."""
     e = entry(lens, sample)

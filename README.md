@@ -101,7 +101,7 @@ to look at or model first.
 - The same is in `info/provenance/lens_primary_band.json` and in every exported `info.json`.
 
 `<S>` is the stamp size in arcseconds: `stamp7_*` for B1938+666, `stamp12_*` for the SPT
-and COWLS lenses. A stamp cut at another size (`make_stamps.py --size 20`) is written beside these as
+and COWLS lenses. A stamp cut at another size (`lensfoundry.make_stamps --size 20`) is written beside these as
 `stamp20_*` and is not kept in git. The PSF has no size in its name because it does not depend
 on the stamp size.
 
@@ -243,17 +243,17 @@ model-PSF fallback) go in `data/reference_files/stpsf-data/`.
 ```bash
 uv run python scripts/download_nircam.py --lens SPT2147-50                 # raw ramps from MAST, sorted by filter
 uv run python scripts/reduce_nircam.py   --lens SPT2147-50 --filt F444W    # ramps -> calibrated exposures -> mosaic
-uv run python scripts/make_stamps.py     --lens SPT2147-50 --filt F444W    # stamp + noise map
-uv run python scripts/make_psf.py        --lens SPT2147-50 --filt F444W    # injected STPSF PSF (field-star ePSF as its check)
-uv run python scripts/make_masks.py      --lens SPT2147-50                 # GUI: paint contaminants to remove
-uv run python scripts/make_positions.py  --lens SPT2147-50                 # GUI: mark the multiple images
+uv run python -m lensfoundry.make_stamps     --lens SPT2147-50 --filt F444W    # stamp + noise map
+uv run python -m lensfoundry.make_psf        --lens SPT2147-50 --filt F444W    # injected STPSF PSF (field-star ePSF as its check)
+uv run python -m lensfoundry.make_masks      --lens SPT2147-50                 # GUI: paint contaminants to remove
+uv run python -m lensfoundry.make_positions  --lens SPT2147-50                 # GUI: mark the multiple images
 ```
 
 Whole samples run with `bash scripts/run_reduce_all.sh <sample>`, `run_stamps_all.sh` and
 `run_psf_all.sh`, which log to `data/run_logs/` and count ok / no data / failed. Every step
 skips work already done, so a run can be resumed after an interruption (`--force` rebuilds a
-mosaic). `scripts/choose_best_band.py` (a GUI over the band overview) chooses each lens's primary
-band by eye, starting from the suggestion `scripts/choose_primary_band.py` measures; the mask and
+mosaic). `lensfoundry.choose_best_band` (a GUI over the band overview) chooses each lens's primary
+band by eye, starting from the suggestion `lensfoundry.choose_primary_band` measures; the mask and
 position tools draw it first. `scripts/export_dataset.py --lens <lens> --dest <dir>` writes a lens
 in the dataset layout a PyAutoLens modelling project loads (`data.fits`, `noise_map.fits`,
 `psf.fits`, `info.json`, which names the primary band).

@@ -19,7 +19,7 @@ is the same empirical/ERR ratio that applies to the full mosaic's noise map at s
 (the half mosaics have the same ERR deficit and the same 1/f geometry as the full one; only
 the depth differs, which cancels in the ratio). Measured over the whole footprint both
 halves cover, and separately inside the 12" stamp region (both halves cover it fully), at
-measure_corr_factor.BLOCKS_ARCSEC, plus the row-/column-direction split of the 1-D sums at
+lens_samples.CORR_BLOCKS_ARCSEC, plus the row-/column-direction split of the 1-D sums at
 0.2" (anisotropy from the 1/f along detector rows). Writes diagnostics/split_noise/<lens>_<FILT>.json
 and prints the numbers to copy into info/overrides/noise_corr_factors.json lens_overrides.
 """
@@ -35,7 +35,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lens_samples                                   # noqa: E402
 import stamp_paths                                   # noqa: E402
 import reduce_nircam                                  # noqa: E402
-from measure_corr_factor import BLOCKS_ARCSEC, robust_std   # noqa: E402
+from lensfoundry.measure_corr_factor import blocks_arcsec, robust_std   # noqa: E402
+
+BLOCKS_ARCSEC = blocks_arcsec()   # the profile-declared CORR_BLOCKS_ARCSEC (lens_samples.py)
 
 WS = reduce_nircam.ws_path
 

@@ -82,8 +82,8 @@ These are judgement calls, recorded with the evidence so far.
    - a scale-matched noise-factor rescale, once the source-pixel scale is fixed;
    - the wisps on B4/A3/A4/B3;
    - tweakreg offsets recorded for the SPT and B1938+666 bands, which need an Image3 re-run.
-4. **Code never run on JWST data:** `make_arc_masks.py` (expect small breakages) and
-   `detect_arcs.py` (a stub).
+4. **Code never run on JWST data:** `lensfoundry.make_arc_masks` (expect small breakages) and
+   `lensfoundry.detect_arcs` (a stub).
 5. **The HST sibling repo ported these PSF fixes on 2026-11-03–05** (its
    `worktree-psf-point-sampling` campaign: point-sampled ePSF, the model-referenced star gate,
    the sky-residual pedestal, plus its own hybrid model-core/empirical-wing kernel). Its

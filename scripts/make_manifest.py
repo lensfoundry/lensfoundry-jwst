@@ -23,9 +23,9 @@ import sys
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ws_path, 'scripts'))
-import info_json  # noqa: E402
+from lensfoundry import info_json  # noqa: E402
 import lens_samples  # noqa: E402
-import positions_io  # noqa: E402
+from lensfoundry import positions_io  # noqa: E402
 import stamp_paths  # noqa: E402
 
 OUT = os.path.join(ws_path, 'info', 'manifest.csv')

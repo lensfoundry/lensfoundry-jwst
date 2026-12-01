@@ -7,7 +7,7 @@ deflector whose mass (and light) a lens model has to include.
     uv run python scripts/make_extra_galaxies.py --sample cowls-mahler --lens COSJ095955+021900 [--force]
     uv run python scripts/make_extra_galaxies.py --sample templates --lens SPT0418-47 --all    # any lens
 
-The window is make_positions.py's (North up, East left; as-observed LEFT, isophote-subtracted
+The window is lensfoundry.make_positions's (North up, East left; as-observed LEFT, isophote-subtracted
 RIGHT; the mask GUIs' arcsinh stretch and colormap), on the lens's primary band. DOUBLE-CLICK
 the centre of each extra galaxy (not the main lens) on either panel; each click snaps to the
 brightest pixel within --snap-radius px (default 1), as positions do; 'z' undoes the last
@@ -42,11 +42,11 @@ import numpy as np
 from astropy.io import fits
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import info_json
+from lensfoundry import info_json
 import lens_samples
-import make_masks
-import make_positions
-import positions_io
+from lensfoundry import make_masks
+from lensfoundry import make_positions
+from lensfoundry import positions_io
 import stamp_paths
 
 import autolens as al

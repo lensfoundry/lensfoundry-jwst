@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Measure each lens's light centre and record it as its deflector position, so make_stamps.py cuts
+Measure each lens's light centre and record it as its deflector position, so lensfoundry.make_stamps cuts
 the stamps centred on the lens.
 
     uv run python scripts/measure_lens_centres.py --sample cowls-mahler [--lens LENS] [--dry-run] [--force]

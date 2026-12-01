@@ -37,7 +37,7 @@ from astropy.io import fits
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lens_samples
 import stamp_paths
-import info_json
+from lensfoundry import info_json
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -86,9 +86,9 @@ def export_band(sample, lens, filt, dest, mask_radius, size):
         'redshift_lens_kind': kl, 'redshift_source_kind': ks,
         'redshift_lens_ref': lens_samples.entry(lens, sample).get('redshift_lens_kind'),
         'redshift_source_ref': lens_samples.entry(lens, sample).get('redshift_source_kind'),
-        # the band where the lensed images are best defined (choose_primary_band.py): the one to
-        # model first; 'visual' = chosen by eye (choose_best_band.py, best_band_visual),
-        # 'arc_snr' = the measured best arc S/N (choose_primary_band.py)
+        # the band where the lensed images are best defined (lensfoundry.choose_primary_band): the one to
+        # model first; 'visual' = chosen by eye (lensfoundry.choose_best_band, best_band_visual),
+        # 'arc_snr' = the measured best arc S/N (lensfoundry.choose_primary_band)
         'primary_band': primary, 'primary_band_source': primary_source, 'is_primary_band': filt == primary,
         'best_band_visual': lens_samples.entry(lens, sample).get('best_band_visual'),
         # the lens's category of its sample's lens_categories (cowls-mahler: prime /

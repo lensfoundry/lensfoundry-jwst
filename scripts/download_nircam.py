@@ -45,7 +45,7 @@ from astropy.io import fits
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lens_samples
-import info_json
+from lensfoundry import info_json
 
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
