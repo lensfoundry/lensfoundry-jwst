@@ -16,8 +16,8 @@ data/stamps/**/stamp*
 !data/stamps/**/stamp12_*
 !data/stamps/**/stamp7_*
 # QC renders, as in the HST repo (2026-10-04): stamp<S>_positions.png is a view OF the tracked
-# positions JSON (rebuilt by make_positions.py --overlays-only), and stamp<S>.png a plain
-# render of the tracked sci stamp (rebuilt by make_stamps.py). Neither is a product, and every
+# positions JSON (rebuilt by lensfoundry.make_positions --overlays-only), and stamp<S>.png a plain
+# render of the tracked sci stamp (rebuilt by lensfoundry.make_stamps). Neither is a product, and every
 # re-cut adds a ~0.5-1.2 MB version to history. Both are already excluded by the stamp*
 # rule above (the bare render has no underscore after the size, the overlay is re-ignored
 # here); stamp<S>_dataset.png stays tracked.
