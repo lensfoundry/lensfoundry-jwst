@@ -98,7 +98,7 @@ def export_band(sample, lens, filt, dest, mask_radius, size):
         'variant': hdr.get('REDUCVAR', 'standard'), 'jwst_version': hdr.get('CAL_VER'),
         'noise_corr_factor': nhdr.get('NOISECOR'), 'noise_corr_scale_arcsec': nhdr.get('NOISESCL'),
         'noise_correlation': info_json.load(os.path.join(ws_path, 'info', 'overrides', 'noise_corr_factors.json')).get('correlation'),
-        'source_repo': 'JWST_lenses_data_reduction',
+        'source_repo': 'lensfoundry-jwst',
         'source_stamp': os.path.relpath(sci, ws_path), **optional,
     }
     with open(os.path.join(out, 'info.json'), 'w') as fh:
