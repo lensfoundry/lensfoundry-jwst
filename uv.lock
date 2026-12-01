@@ -1144,7 +1144,7 @@ wheels = [
 [[package]]
 name = "lensfoundry"
 version = "1.0.0"
-source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0#a1e303dbcd475004415bea90bcc565335aecf10e" }
+source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0#aeabd7fea94c1983c0976006235af9369006070f" }
 dependencies = [
     { name = "astropy" },
     { name = "autolens" },
