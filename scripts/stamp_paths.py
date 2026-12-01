@@ -249,10 +249,17 @@ def stamp_pass(sci_path):
 
 
 def fetch_hint(sample=None, filt=None):
-    """None -- this repo's stamps are still tracked in git (unlike the HST repo's, which ship
-    through Zenodo), so a missing stamp is a not-reduced band, not a download problem. The
-    merged GUI tools print the hint when one is returned."""
-    return None
+    """The command that downloads a sample's (or one band's) data products from Zenodo.
+
+    The bulk data (science stamps, noise maps, PSFs, dataset PNGs) is not in git -- it
+    ships in the Zenodo record and comes down through fetch_data.py. The GUI tools print
+    this when discovery finds no stamps, so a fresh clone gets the next step instead of
+    an empty run.
+    """
+    cmd = f'uv run python scripts/fetch_data.py --sample {sample or "<sample>"}'
+    if filt:
+        cmd += f' --filter {filt}'
+    return cmd
 
 
 def band_dirs(root, sample, lens=None, filt=None):

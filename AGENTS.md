@@ -1112,8 +1112,8 @@ let them drift" rule is dead, **edit the core only**. The repo profile is the si
 import seam (core modules write `from lensfoundry import profile as mast_target_names`;
 `profile.use()` / `LENSFOUNDRY_PROFILE` / cwd autodetect pick the satellite up); the
 stamp layout and variants stay each repo's own `stamp_paths.py` (this repo's gained
-`lens_dir`, `stamp_pass` (None — no CR pass concept here) and `fetch_hint` (None —
-stamps are git-tracked here) so the merged files resolve them). The per-file verdicts
+`lens_dir`, `stamp_pass` (None — no CR pass concept here) and `fetch_hint` (the
+fetch command — the regenerables are untracked) so the merged files resolve them). The per-file verdicts
 behind the merge: the HST repo's 2026-11-27 divergence inventory (internal working
 notes, not published).
 
@@ -1391,10 +1391,11 @@ sample (`<sample>_all.zip`) and one per (sample, filter); the per-filter archive
 files from the sample archives. `info/zenodo_archives.csv` + `info/zenodo_files.csv` are
 the fetch manifest (per-archive and per-file SHA256, URLs pinned to the version record);
 `make_zenodo_manifest.py` rebuilds them — its `ZENODO_VERSION_URL` names the version record
-id and must be edited when a new data version is published. The stamp products are still
-git-tracked here (unlike the HST repo, untracked 2026-11-27), so `stamp_paths.fetch_hint`
-returns None until the untrack lands; `fetch_data.py` works regardless (it extracts only
-missing/changed files). The record description is generated from the gitignored
+id and must be edited when a new data version is published. The regenerable stamp
+products were untracked 2026-12-01 (mirroring the HST repo, untracked 2026-11-27): git
+keeps the hand-drawn masks, the hand-marked positions, primary_band.json and the
+extra-galaxies centres; `stamp_paths.fetch_hint` prints the fetch command, and
+`fetch_data.py` extracts only missing/changed files. The record description is generated from the gitignored
 `release/description.md`; metadata edits are free post-publication, any FILE change forces
 a new version. `related_identifiers` still points at the pre-transfer repo URL — update it
 (metadata-only, free) when the repo becomes lensfoundry/lensfoundry-jwst.

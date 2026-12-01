@@ -3,24 +3,32 @@
 # MAST, stage1/ stage2/ mosaics/ regenerate from scripts/reduce_nircam.py. Provenance lives
 # in info/provenance/*.json. B1938+666 alone is ~80 GB of uncal, so none of it enters git history.
 #
-# data/stamps is the deliberate exception (as in the HST repo): the final science stamps
-# are small and carry the hand-drawn, non-regenerable masks and positions. Every stamp size
-# shares a band dir and is named by its size (scripts/stamp_paths.py); only each lens's
-# MODELLING size is tracked -- 12" by default, 7" for B1938+666 (its stamp_size in
-# info/samples/lens_samples.json). A lens given a new stamp_size needs its own
-# !data/stamps/**/stamp<S>_* line here, or its stamps are silently ignored.
+# data/stamps: git keeps only the hand-made, non-regenerable products -- the masks
+# (stamp<S>_mask*.fits), the positions (stamp<S>_positions.json), primary_band.json and the
+# extra-galaxies centre JSONs. The regenerable products (stamp<S>_sci/noise.fits, psf.fits,
+# psf_err.fits) ship in the Zenodo record (concept DOI 10.5281/zenodo.24670473) and restore
+# with scripts/fetch_data.py. Every stamp size shares a band dir and is named by its size
+# (scripts/stamp_paths.py); only each lens's MODELLING size is kept -- 12" by default, 7"
+# for B1938+666 (its stamp_size in info/samples/lens_samples.json). A lens given a new
+# stamp_size needs its own !data/stamps/**/stamp<S>_* lines here, or its hand-made files
+# are silently ignored.
 data/*
 !data/stamps/
-!data/qc/
 data/stamps/**/stamp*
-!data/stamps/**/stamp12_*
-!data/stamps/**/stamp7_*
+data/stamps/**/psf*.fits
+data/stamps/**/*_dataset.png
+data/stamps/**/*_bands.png
+!data/stamps/**/stamp12_mask*.fits
+!data/stamps/**/stamp12_positions.json
+!data/stamps/**/stamp12_extra_galaxies_centres.json
+!data/stamps/**/stamp7_mask*.fits
+!data/stamps/**/stamp7_positions.json
 # QC renders, as in the HST repo (2026-10-04): stamp<S>_positions.png is a view OF the tracked
 # positions JSON (rebuilt by lensfoundry.make_positions --overlays-only), and stamp<S>.png a plain
 # render of the tracked sci stamp (rebuilt by lensfoundry.make_stamps). Neither is a product, and every
 # re-cut adds a ~0.5-1.2 MB version to history. Both are already excluded by the stamp*
 # rule above (the bare render has no underscore after the size, the overlay is re-ignored
-# here); stamp<S>_dataset.png stays tracked.
+# here). The QC panels under data/qc regenerate from the stamp products and are untracked.
 data/stamps/**/*_positions.png
 
 # ── Generated / local ───────────────────────────────────────────────────────────
