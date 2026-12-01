@@ -6,7 +6,7 @@
 
 This repository turns James Webb Space Telescope (JWST) NIRCam archive images of **strong
 gravitational lenses** into clean, ready-to-model image stamps. It is the sibling of
-[HST_lenses_data_reduction](https://github.com/lensfoundry/lensfoundry-hst), which
+[lensfoundry-hst](https://github.com/lensfoundry/lensfoundry-hst), which
 does the same for Hubble data, and it uses that repository's layout, file names and
 conventions.
 

@@ -5,7 +5,7 @@ Guidance for any coding agent (and for humans) working in this repo. This file i
 wrong products. Where a decision is stated as settled, a measurement was made and the choice
 followed from it; the result is summarised here, so don't re-derive or re-litigate it without
 new evidence. It is the JWST sibling of the AGENTS.md in
-[HST_lenses_data_reduction](https://github.com/lensfoundry/lensfoundry-hst) ("the HST
+[lensfoundry-hst](https://github.com/lensfoundry/lensfoundry-hst) ("the HST
 repo" below); where a decision was inherited from there it says so, and that file's
 measurements are not restated here.
 
@@ -1114,7 +1114,8 @@ import seam (core modules write `from lensfoundry import profile as mast_target_
 stamp layout and variants stay each repo's own `stamp_paths.py` (this repo's gained
 `lens_dir`, `stamp_pass` (None — no CR pass concept here) and `fetch_hint` (None —
 stamps are git-tracked here) so the merged files resolve them). The per-file verdicts
-behind the merge: the HST repo's 2026-11-27 divergence inventory (internal working notes, not published).
+behind the merge: the HST repo's 2026-11-27 divergence inventory (internal working
+notes, not published).
 
 What this repo GAINED in the merge (the HST repo's 2026-11 work): the all-bands positions GUI
 (every band a column, click any panel, the position stored in the marked band's frame through

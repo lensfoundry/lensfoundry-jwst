@@ -17,8 +17,7 @@ manifest lists that has no product files, and warns when a core product (sci, no
 positions, psf.fits) is missing.
 
 Output: release/<sample>_all.zip and release/<sample>_<filter>.zip (gitignored). The Zenodo
-upload itself is manual (see the lensfoundry release plan, lensfoundry-hst
-the internal release plan).
+upload itself is manual.
 
 Usage:
     uv run python scripts/make_release_zips.py                       # every sample and filter
