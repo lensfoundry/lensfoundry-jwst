@@ -170,6 +170,10 @@ uv sync                                               # one-time, or after a .ve
 uv run python scripts/<script>.py --lens <LENS> --filt <FILTER>
 ```
 
+The `lensfoundry` core package comes in through the pyproject pin (`lensfoundry @
+git+https://github.com/lensfoundry/lensfoundry@v1.0.0` — a GitHub release, not PyPI);
+`uv sync` fetches and builds it, there is no separate install step.
+
 Python **3.13** (not the HST repo's 3.12.13: `jwst` 3.0.0 needs ≥3.11, and the two repos
 have separate envs anyway). Pinned: `jwst==3.0.0` (STScI Build 13.0, the ops version from
 2026-09), `stpsf==2.2.0` (WebbPSF's successor). `astropy`, `numpy`, `photutils`, `scipy`,
