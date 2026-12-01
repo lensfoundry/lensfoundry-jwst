@@ -3,8 +3,8 @@ message: >-
   If you use this repository, please credit the repository and Samuel C. Lange
   (The Chinese University of Hong Kong), and cite the programs and papers for
   the lenses you use (see README.md).
-type: dataset
-title: "JWST lens image reduction"
+type: software
+title: "lensfoundry-jwst: ready-to-model strong lens imaging data from JWST"
 abstract: >-
   James Webb Space Telescope NIRCam imaging of twenty galaxy-scale strong
   gravitational lenses (JVAS B1938+666 from GO 8281, SPT0418-47 and
@@ -20,11 +20,9 @@ authors:
     given-names: Samuel C.
     affiliation: The Chinese University of Hong Kong
     orcid: "https://orcid.org/0009-0007-0679-818X"
-repository-code: "https://github.com/samlange04/JWST_lenses_data_reduction"
-url: "https://github.com/samlange04/JWST_lenses_data_reduction"
-license:
-  - MIT
-  - CC-BY-4.0
+repository-code: "https://github.com/lensfoundry/lensfoundry-jwst"
+url: "https://github.com/lensfoundry/lensfoundry-jwst"
+license: MIT
 keywords:
   - strong gravitational lensing
   - James Webb Space Telescope
@@ -34,4 +32,5 @@ keywords:
   - TEMPLATES
   - COSMOS-Web
   - COWLS
-date-released: "2026-10-27"
+version: "1.0.0"
+date-released: 2026-12-01

@@ -17,7 +17,7 @@ This repository is dual-licensed:
 Suggested attribution:
 
     JWST lens image reduction, Samuel C. Lange (The Chinese University of Hong Kong),
-    https://github.com/samlange04/JWST_lenses_data_reduction, licensed under CC BY 4.0.
+    https://github.com/lensfoundry/lensfoundry-jwst, licensed under CC BY 4.0.
 
 The underlying James Webb Space Telescope observations are public data from the Mikulski
 Archive for Space Telescopes (MAST), from programs GO 8281 and ERS 1355 (TEMPLATES); this

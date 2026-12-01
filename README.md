@@ -1,7 +1,7 @@
 # JWST lens image reduction
 
 > **If you use this repository, please credit the repository
-> ([github.com/samlange04/JWST_lenses_data_reduction](https://github.com/samlange04/JWST_lenses_data_reduction))
+> ([github.com/lensfoundry/lensfoundry-jwst](https://github.com/lensfoundry/lensfoundry-jwst))
 > and Samuel C. Lange (The Chinese University of Hong Kong).**
 
 This repository turns James Webb Space Telescope (JWST) NIRCam archive images of **strong
@@ -275,7 +275,7 @@ AGENTS.md                                full technical reference
 ## Credit and acknowledgements
 
 If you use this repository, please credit the repository
-([github.com/samlange04/JWST_lenses_data_reduction](https://github.com/samlange04/JWST_lenses_data_reduction))
+([github.com/lensfoundry/lensfoundry-jwst](https://github.com/lensfoundry/lensfoundry-jwst))
 and **Samuel C. Lange (The Chinese University of Hong Kong)**. GitHub's **"Cite this
 repository"** button (right-hand sidebar, from `CITATION.cff`) gives a ready-made citation.
 
