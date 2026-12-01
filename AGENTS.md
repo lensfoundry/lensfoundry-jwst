@@ -1397,8 +1397,12 @@ keeps the hand-drawn masks, the hand-marked positions, primary_band.json and the
 extra-galaxies centres; `stamp_paths.fetch_hint` prints the fetch command, and
 `fetch_data.py` extracts only missing/changed files. The record description is generated from the gitignored
 `release/description.md`; metadata edits are free post-publication, any FILE change forces
-a new version. `related_identifiers` still points at the pre-transfer repo URL — update it
-(metadata-only, free) when the repo becomes lensfoundry/lensfoundry-jwst.
+a new version. The repo transferred to `lensfoundry/lensfoundry-jwst` 2026-12-01, and
+`related_identifiers` was re-pointed the same day (repo URL + the software concept DOI
+below, metadata-only edits). **Software record (v1.0.0, minted 2026-12-01 as the split
+architecture): concept DOI `10.5281/zenodo.24716722`** (cite this one; version DOI
+`10.5281/zenodo.24716724`), archived by Zenodo's GitHub integration from the `v1.0.0`
+release; CITATION.cff carries the concept DOI.
 
 ## Data flow and directory layout
 
