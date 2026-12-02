@@ -1544,11 +1544,15 @@
         },
         "SPT2147-50": {
             "F444W": {
-                "n_positions": 3,
+                "n_positions": 4,
                 "positions_arcsec": [
                     [
                         -0.63,
                         -1.35
+                    ],
+                    [
+                        0.63,
+                        0.45
                     ],
                     [
                         -1.11,
@@ -1559,13 +1563,36 @@
                         0.09
                     ]
                 ],
+                "n_sets": 2,
+                "positions_arcsec_by_set": [
+                    [
+                        [
+                            -0.63,
+                            -1.35
+                        ],
+                        [
+                            0.63,
+                            0.45
+                        ]
+                    ],
+                    [
+                        [
+                            -1.11,
+                            0.63
+                        ],
+                        [
+                            0.99,
+                            0.09
+                        ]
+                    ]
+                ],
                 "marked_filt": "F444W",
                 "marked_prefix": "stamp12",
                 "drizzle_pass": "single",
                 "pixel_scale_arcsec": 0.06,
                 "snap_radius_px": 1,
                 "snap_moved_px_max": 1.13,
-                "snap_moved_px_mean": 0.84,
+                "snap_moved_px_mean": 0.63,
                 "broadcast": "sky (WCS pixel->world->pixel per band)",
                 "display": "S/N, as-observed + isophote-subtracted",
                 "display_mask_center_arcsec": null,
@@ -1616,7 +1643,8 @@
                         "band_tie_n_sources": null,
                         "band_tie_method": null
                     }
-                ]
+                ],
+                "revision_note": "2026-12-02: split into two sets after tracing through the Molyneux+26 (ApJ) literature model (SIE+shear, Table 3 best-fit). The model makes p0 a DOUBLE whose counter image is the bright clump at (0.63, 0.45) -- added here, snapped 0 px -- and p1 a QUAD whose counter image is the original p2. Sets: [p0, clump] and [p1, p2]. Source-plane scatter is unchanged (~110 mas RMS either way); the point of the split is correct set structure, not tighter positions. A fourth image of the p1 set is predicted at (y, x) = (-1.27, -0.12) but sits on the continuous arc with no distinct peak, so it is not marked."
             }
         }
     }
