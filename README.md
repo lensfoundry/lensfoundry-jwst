@@ -4,6 +4,12 @@
 > ([github.com/lensfoundry/lensfoundry-jwst](https://github.com/lensfoundry/lensfoundry-jwst))
 > and Samuel C. Lange (The Chinese University of Hong Kong).**
 
+> **Docs: [the lensfoundry guide](https://github.com/lensfoundry/guide)** — setup, folder
+> structure, modifying data, adding samples, org rules and command references for the whole
+> project. The shared GUI/PSF/data tools come from the
+> [lensfoundry core](https://github.com/lensfoundry/lensfoundry) package (pinned in
+> `pyproject.toml`, installed by `uv sync`).
+
 This repository turns James Webb Space Telescope (JWST) NIRCam archive images of **strong
 gravitational lenses** into clean, ready-to-model image stamps. It is the sibling of
 [lensfoundry-hst](https://github.com/lensfoundry/lensfoundry-hst), which
@@ -18,11 +24,12 @@ uncertain every pixel is, how blurred the telescope makes a point of light, whic
 ignore, and roughly where the multiple images are. This repository produces that for 20
 lenses from three JWST programs.
 
-**Most people only need the finished products in `data/stamps/`** — they are in git, so a
-plain clone has them, and they are also on **Zenodo
-([doi.org/10.5281/zenodo.24670473](https://doi.org/10.5281/zenodo.24670473))**:
-`uv run python scripts/fetch_data.py --sample cowls-mahler` downloads a sample's products
-with integrity checks. Re-running the reduction is only needed to change how it was done.
+**Most people only need the finished products in `data/stamps/`** — git carries the
+hand-made files (masks, positions) and the pipeline, and `uv run python
+scripts/fetch_data.py --sample cowls-mahler` restores a sample's stamps, noise maps and
+PSFs from **Zenodo
+([doi.org/10.5281/zenodo.24670473](https://doi.org/10.5281/zenodo.24670473))** with
+integrity checks. Re-running the reduction is only needed to change how it was done.
 
 **Recommended analysis tool: [PyAutoLens](https://github.com/PyAutoLabs/PyAutoLens)**, from
 the [PyAutoLabs](https://github.com/PyAutoLabs) software family. The products are written in
