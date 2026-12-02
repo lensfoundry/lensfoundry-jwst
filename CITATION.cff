@@ -35,3 +35,17 @@ keywords:
 version: "1.0.0"
 date-released: 2026-12-01
 doi: 10.5281/zenodo.24716722
+references:
+  - type: software
+    title: "lensfoundry: shared GUI and data tooling for strong-lens imaging reduction"
+    authors:
+      - family-names: Lange
+        given-names: Samuel C.
+        affiliation: The Chinese University of Hong Kong
+        orcid: "https://orcid.org/0009-0007-0679-818X"
+    repository-code: "https://github.com/lensfoundry/lensfoundry"
+    version: "1.0.0"
+    date-released: 2026-12-01
+    notes: >-
+      The shared core package this repository's GUI, PSF and data tools run on,
+      pinned in pyproject.toml.

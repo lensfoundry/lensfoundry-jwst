@@ -9,6 +9,13 @@ new evidence. It is the JWST sibling of the AGENTS.md in
 repo" below); where a decision was inherited from there it says so, and that file's
 measurements are not restated here.
 
+> **`main` is protected (2026-12-02):** every change lands via a pull request from a fork —
+> direct pushes, force pushes and branch deletion are rejected for everyone, admins
+> included. User-facing how-to docs (setup, folder structure, adding samples, org rules,
+> command references) live in the central guide repo
+> [lensfoundry/guide](https://github.com/lensfoundry/guide); this file stays the operational
+> reference.
+
 > **[`STATUS.md`](STATUS.md) is the to-do picture:** where every sample stands, the open
 > decisions on individual lenses, and the next steps. Update it when a step is done.
 
