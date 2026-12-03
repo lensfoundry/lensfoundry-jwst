@@ -1,5 +1,5 @@
 [project]
-name = "jwst-lenses-data-reduction"
+name = "lensfoundry-jwst"
 version = "0.1.0"
 description = "JWST NIRCam image reduction pipeline for gravitational lenses (B1938+666, SPT0418-47, SPT2147-50)"
 requires-python = "==3.13.*"

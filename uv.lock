@@ -1048,45 +1048,6 @@ wheels = [
 ]
 
 [[package]]
-name = "jwst-lenses-data-reduction"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "astropy" },
-    { name = "astroquery" },
-    { name = "autolens" },
-    { name = "crds" },
-    { name = "jwst" },
-    { name = "lensfoundry" },
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "photutils" },
-    { name = "pooch" },
-    { name = "requests" },
-    { name = "scipy" },
-    { name = "stpsf" },
-    { name = "tqdm" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "astropy", specifier = ">=8.0" },
-    { name = "astroquery", specifier = ">=0.4.11" },
-    { name = "autolens", specifier = ">=2026.10.7.1" },
-    { name = "crds", specifier = ">=14.0" },
-    { name = "jwst", specifier = "==3.0.0" },
-    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0" },
-    { name = "matplotlib", specifier = ">=3.10" },
-    { name = "numpy", specifier = ">=2.3" },
-    { name = "photutils", specifier = ">=3.0" },
-    { name = "pooch", specifier = ">=1.8" },
-    { name = "requests" },
-    { name = "scipy", specifier = ">=1.17" },
-    { name = "stpsf", specifier = "==2.2.0" },
-    { name = "tqdm", specifier = ">=4.70" },
-]
-
-[[package]]
 name = "keyring"
 version = "25.7.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1152,6 +1113,45 @@ dependencies = [
     { name = "numpy" },
     { name = "photutils" },
     { name = "scipy" },
+]
+
+[[package]]
+name = "lensfoundry-jwst"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "astropy" },
+    { name = "astroquery" },
+    { name = "autolens" },
+    { name = "crds" },
+    { name = "jwst" },
+    { name = "lensfoundry" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "photutils" },
+    { name = "pooch" },
+    { name = "requests" },
+    { name = "scipy" },
+    { name = "stpsf" },
+    { name = "tqdm" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "astropy", specifier = ">=8.0" },
+    { name = "astroquery", specifier = ">=0.4.11" },
+    { name = "autolens", specifier = ">=2026.10.7.1" },
+    { name = "crds", specifier = ">=14.0" },
+    { name = "jwst", specifier = "==3.0.0" },
+    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0" },
+    { name = "matplotlib", specifier = ">=3.10" },
+    { name = "numpy", specifier = ">=2.3" },
+    { name = "photutils", specifier = ">=3.0" },
+    { name = "pooch", specifier = ">=1.8" },
+    { name = "requests" },
+    { name = "scipy", specifier = ">=1.17" },
+    { name = "stpsf", specifier = "==2.2.0" },
+    { name = "tqdm", specifier = ">=4.70" },
 ]
 
 [[package]]
