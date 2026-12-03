@@ -4,17 +4,19 @@ message: >-
   (The Chinese University of Hong Kong), and cite the programs and papers for
   the lenses you use (see README.md).
 type: software
-title: "lensfoundry-jwst: ready-to-model strong lens imaging data from JWST"
+title: "lensfoundry-jwst: reduction pipeline (software) for the ready-to-model JWST strong-lens imaging data"
 abstract: >-
-  James Webb Space Telescope NIRCam imaging of twenty galaxy-scale strong
-  gravitational lenses (JVAS B1938+666 from GO 8281, SPT0418-47 and
-  SPT2147-50 from the TEMPLATES Early Release Science program, and the 17
-  "spectacular" COSMOS-Web Lens Survey lenses of Mahler et al. 2025 from
-  GO 1727 COSMOS-Web), reduced from
-  the uncalibrated MAST ramps into ready-to-model stamps: science images,
-  noise maps, PSF kernels with uncertainty maps, and hand-drawn masks and
-  hand-marked multiple-image positions, together with the pipeline that
-  produces them.
+  The lensfoundry-jwst reduction pipeline (software): it reduces James Webb
+  Space Telescope NIRCam imaging of twenty galaxy-scale strong gravitational
+  lenses (JVAS B1938+666 from GO 8281, SPT0418-47 and SPT2147-50 from the
+  TEMPLATES Early Release Science program, and the 17 "spectacular" COSMOS-Web
+  Lens Survey lenses of Mahler et al. 2025 from GO 1727 COSMOS-Web) from the
+  uncalibrated MAST ramps into ready-to-model stamps. The reduced data
+  products (science images, noise maps, PSF kernels with uncertainty maps,
+  hand-drawn masks and hand-marked multiple-image positions) are published
+  separately in the companion data record (doi:10.5281/zenodo.24670473) —
+  most users want that record, not this software snapshot. Development and
+  documentation: https://github.com/lensfoundry/lensfoundry-jwst
 authors:
   - family-names: Lange
     given-names: Samuel C.
