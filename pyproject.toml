@@ -18,7 +18,7 @@ dependencies = [
     "tqdm>=4.70",
     "autolens>=2026.10.7.1",
     # the lensfoundry core package (GitHub release pin; not on PyPI)
-    "lensfoundry @ git+https://github.com/lensfoundry/lensfoundry@v1.0.0",
+    "lensfoundry @ git+https://github.com/lensfoundry/lensfoundry@v1.0.1",
 ]
 
 [tool.uv]

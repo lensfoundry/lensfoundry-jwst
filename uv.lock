@@ -1105,7 +1105,7 @@ wheels = [
 [[package]]
 name = "lensfoundry"
 version = "1.0.0"
-source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0#aeabd7fea94c1983c0976006235af9369006070f" }
+source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.1#ba9b63a109fb5637fff385a6731c02a0093f53b9" }
 dependencies = [
     { name = "astropy" },
     { name = "autolens" },
@@ -1143,7 +1143,7 @@ requires-dist = [
     { name = "autolens", specifier = ">=2026.10.7.1" },
     { name = "crds", specifier = ">=14.0" },
     { name = "jwst", specifier = "==3.0.0" },
-    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.0" },
+    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.0.1" },
     { name = "matplotlib", specifier = ">=3.10" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "photutils", specifier = ">=3.0" },
