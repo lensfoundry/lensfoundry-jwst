@@ -36,7 +36,7 @@ FILES_CSV = os.path.join(ws_path, 'info', 'zenodo_files.csv')
 
 # e.g. 'https://zenodo.org/records/24052765/files' -- set once the JWST data record is
 # published (the version record id, not the concept id).
-ZENODO_VERSION_URL = 'https://zenodo.org/records/24670474/files'
+ZENODO_VERSION_URL = 'https://zenodo.org/records/24917352/files'
 
 
 def build(check=False):
