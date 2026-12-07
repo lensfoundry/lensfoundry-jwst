@@ -178,7 +178,7 @@ uv run python scripts/<script>.py --lens <LENS> --filt <FILTER>
 ```
 
 The `lensfoundry` core package comes in through the pyproject pin (`lensfoundry @
-git+https://github.com/lensfoundry/lensfoundry@v1.0.0` — a GitHub release, not PyPI);
+git+https://github.com/lensfoundry/lensfoundry@v1.0.1` — a GitHub release, not PyPI);
 `uv sync` fetches and builds it, there is no separate install step.
 
 Python **3.13** (not the HST repo's 3.12.13: `jwst` 3.0.0 needs ≥3.11, and the two repos
@@ -1107,40 +1107,37 @@ COWLS's PSFs from 2026-10-30 to 2026-10-31; it now writes only
 - `--output` is a true scratch mode (until 2026-10-30 it still overwrote the band's `psf.fits` and
   `lens_psf.json` record).
 
-## The 2026-11-28 GUI merge with the HST repo — superseded by the core split
+## The GUI stack lives in the `lensfoundry` core (since 2026-12-01)
 
-The GUI stack and its support modules were merged byte-identical into both repos on
-2026-11-28 (`cmp`-verified): make_masks, make_arc_masks, make_positions,
-choose_best_band, choose_primary_band, make_band_overview, display_look,
-isophote_model, info_json, positions_io. **On 2026-12-01 they left both repos'
-`scripts/` for the `lensfoundry` core package** (the same files, seam lines only;
-imported as `lensfoundry.make_masks` etc.): the "edit one and copy to the other — never
-let them drift" rule is dead, **edit the core only**. The repo profile is the single
-import seam (core modules write `from lensfoundry import profile as mast_target_names`;
-`profile.use()` / `LENSFOUNDRY_PROFILE` / cwd autodetect pick the satellite up); the
-stamp layout and variants stay each repo's own `stamp_paths.py` (this repo's gained
-`lens_dir`, `stamp_pass` (None — no CR pass concept here) and `fetch_hint` (the
-fetch command — the regenerables are untracked) so the merged files resolve them). The per-file verdicts
-behind the merge: the HST repo's 2026-11-27 divergence inventory (internal working
-notes, not published).
+make_masks, make_arc_masks, make_positions, choose_best_band, choose_primary_band,
+make_band_overview, display_look, isophote_model, info_json, positions_io left this
+repo's `scripts/` for the `lensfoundry` core package (imported as `lensfoundry.make_masks`
+etc.). **Edit the core only** — the old "edit one and copy to the other" rule is dead.
+The repo profile is the single import seam (core modules write `from lensfoundry import
+profile as mast_target_names`; `profile.use()` / `LENSFOUNDRY_PROFILE` / cwd autodetect
+pick the satellite up); the stamp layout and variants stay this repo's own
+`stamp_paths.py` (which gained `lens_dir`, `stamp_pass` (None — no CR pass concept here)
+and `fetch_hint` (the fetch command — the regenerables are untracked) so the shared files
+resolve them).
 
-What this repo GAINED in the merge (the HST repo's 2026-11 work): the all-bands positions GUI
-(every band a column, click any panel, the position stored in the marked band's frame through
-the WCS), the colour-index column (PSF-matched, bluer-than-the-deflector on RdBu), the zoom
-switch, the screen-capped window, the in-window colour panel of the mask GUIs, the split-visit
-propose-from rule, the reviewed/unreviewed best-band split with deferred re-rendering, and
-per-panel colourbars on the band overview. What it KEPT of its own (now in the shared files):
-`snap_click` (the disc snap — the HST repo's Clicker snap moved clicks further), `band_tie`
-(field sources, not the deflector), `background_renders` / `rerender_overviews` (detached
-end-of-run rendering), `SCRIBBLER` (the Scribbler cmap hook), the plain-`Figure` QC PNGs,
-`info_json`'s fcntl locking, and the isophote `refine_centre`/`fit_half_arcsec`/`step`/`maxit`
-knobs. The arc-mask contaminant overlay is the HST fix (the mask INVERTED so the markers land
-on each contaminant's own boundary — this repo's version scattered ~950 of them around the
-stamp border). `lensfoundry.detect_arcs` stays a placeholder (its colour sign would flip for these red
-sources); `--propose-from auto` degrades to the other sources with a note.
+Behaviour contracts that hold for the shared files:
+- The all-bands positions GUI (every band a column, click any panel, the position stored
+  in the marked band's frame through the WCS), the colour-index column (PSF-matched,
+  bluer-than-the-deflector on RdBu), the zoom switch, the screen-capped window, the
+  in-window colour panel of the mask GUIs, the split-visit propose-from rule, the
+  reviewed/unreviewed best-band split with deferred re-rendering, and per-panel
+  colourbars on the band overview.
+- `snap_click` (the disc snap), `band_tie` (field sources, not the deflector),
+  `background_renders` / `rerender_overviews` (detached end-of-run rendering),
+  `SCRIBBLER` (the Scribbler cmap hook), the plain-`Figure` QC PNGs, `info_json`'s fcntl
+  locking, and the isophote `refine_centre`/`fit_half_arcsec`/`step`/`maxit` knobs.
+- The arc-mask contaminant overlay: the mask is INVERTED so the markers land on each
+  contaminant's own boundary.
+- `lensfoundry.detect_arcs` stays a placeholder (its colour sign would flip for these red
+  sources); `--propose-from auto` degrades to the other sources with a note.
 
-`make_extra_galaxies.py` calls `lensfoundry.make_positions.mark_positions_gui` (a one-band
-`bands` list); its call site was updated in place.
+`make_extra_galaxies.py` calls `lensfoundry.make_positions.mark_positions_gui` (a
+one-band `bands` list).
 
 ## Masks, arc masks, positions, QC (`lensfoundry.make_masks`, `lensfoundry.make_arc_masks`, `lensfoundry.make_positions`, `lensfoundry.make_dataset_subplots`, `make_qc_grids.py`)
 
@@ -1328,7 +1325,7 @@ always answers `stamp<S>` for the lens's modelling size). The semantics are unch
   (the stamp centre), labelled `lens core (fallback)` — which is only right when the stamp is
   centred on the lens. Recorded as `band_tie_{mas,px,scatter_mas,n_sources,method}` in
   `info/provenance/lens_positions.json`.
-- **Every GUI and QC plot is North DOWN, East left (since the 2026-11-28 GUI merge)** — the
+- **Every GUI and QC plot is North DOWN, East left (since 2026-11-28)** — the
   HST repo's convention, adopted for both repos (the decision of 2026-11-27: one orientation
   in everything, `display_look.ORIGIN = 'upper'`). **Before that this repo drew North UP**
   (2026-11-02 to 2026-11-28), so a PNG older than the merge reads vertically mirrored against
