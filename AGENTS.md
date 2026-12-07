@@ -1390,7 +1390,9 @@ uv run python scripts/fetch_data.py --all --check      # verify, download nothin
 ```
 
 **The JWST data record is PUBLISHED: concept DOI `10.5281/zenodo.24670473`** (cite this
-one; version DOI `10.5281/zenodo.24670474`, 17 files, 390 MB, 2026-11-30). One archive per
+one; version DOI `10.5281/zenodo.24917352` for v1.1, 17 files, 390 MB, 2026-12-07 —
+v1.1 carries SPT2147-50's redrawn contaminant masks and its positions restructured into
+two sets; v1 `10.5281/zenodo.24670474`, 2026-11-30). One archive per
 sample (`<sample>_all.zip`) and one per (sample, filter); the per-filter archives duplicate
 files from the sample archives. `info/zenodo_archives.csv` + `info/zenodo_files.csv` are
 the fetch manifest (per-archive and per-file SHA256, URLs pinned to the version record);
