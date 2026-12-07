@@ -178,7 +178,7 @@ uv run python scripts/<script>.py --lens <LENS> --filt <FILTER>
 ```
 
 The `lensfoundry` core package comes in through the pyproject pin (`lensfoundry @
-git+https://github.com/lensfoundry/lensfoundry@v1.0.1` — a GitHub release, not PyPI);
+git+https://github.com/lensfoundry/lensfoundry@v1.1.0` — a GitHub release, not PyPI);
 `uv sync` fetches and builds it, there is no separate install step.
 
 Python **3.13** (not the HST repo's 3.12.13: `jwst` 3.0.0 needs ≥3.11, and the two repos
@@ -1388,6 +1388,17 @@ uv run python scripts/make_release_zips.py             # the 15 archives into re
 uv run python scripts/fetch_data.py --sample cowls-mahler [--filter F444W]
 uv run python scripts/fetch_data.py --all --check      # verify, download nothing
 ```
+
+**The lens-level colour-index map rides in every archive of its lens (2026-12-07,
+not yet in a published version).** `stamp<S>_colour_index.fits` (+ `.png`), written beside
+the band dirs by `lensfoundry.make_colour_index` (core v1.1.0) for every multi-band lens,
+goes into the sample's `_all.zip` AND into each per-filter zip of that lens
+(`make_release_zips.LENS_PATTERNS`), so any one archive of a lens carries its colour map.
+Regenerable from the stamps, so gitignored (the `data/stamps/**/stamp*` rule). The current
+published version (v1.1) does not hold them: they enter
+the archives at the next full data version, with `make_zenodo_manifest.py` re-run then.
+Regenerate after any re-cut or PSF rebuild:
+`uv run python -m lensfoundry.make_colour_index [--sample S] [--lens L]`.
 
 **The JWST data record is PUBLISHED: concept DOI `10.5281/zenodo.24670473`** (cite this
 one; version DOI `10.5281/zenodo.24917352` for v1.1, 17 files, 390 MB, 2026-12-07 —

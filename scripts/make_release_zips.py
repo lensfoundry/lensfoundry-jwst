@@ -38,10 +38,15 @@ OUT_DIR = os.path.join(ws_path, 'release')
 
 # The shipped products, matched against a band directory's file names. psf*.fits covers
 # psf.fits / psf_err.fits; the regenerable renders (stamp<S>.png, stamp<S>_positions.png)
-# and the lens-level files (primary_band.json, *_bands.png) stay out.
+# and the other lens-level files (primary_band.json, *_bands.png) stay out; the colour-index
+# map is shipped (LENS_PATTERNS below).
 INCLUDE_PATTERNS = ('psf*.fits', 'stamp*_sci.fits', 'stamp*_noise.fits', 'stamp*_mask.fits',
                     'stamp*_positions.json', 'stamp*_extra_galaxies_centres.json',
                     'stamp*_dataset.png')
+# Lens-level products (beside the band dirs, not in one): the colour-index map
+# (lensfoundry.make_colour_index, multi-band lenses only). Each goes into the sample zip AND
+# into every per-filter zip of its lens, so any one archive of a lens carries its colour map.
+LENS_PATTERNS = ('stamp*_colour_index.fits', 'stamp*_colour_index.png')
 CORE_PRODUCTS = ('stamp*_sci.fits', 'stamp*_noise.fits', 'stamp*_mask.fits',
                  'stamp*_positions.json', 'psf.fits')
 
@@ -58,6 +63,19 @@ def product_files(rows):
     return by_dir
 
 
+def lens_files(rows):
+    """The lens-level products (LENS_PATTERNS) of the lenses the rows' band dirs belong to,
+    repo-relative, each once."""
+    out = []
+    for lens_rel in sorted({os.path.dirname(r['path'].rstrip('/')) for r in rows}):
+        lens_dir = os.path.join(ws_path, lens_rel)
+        if not os.path.isdir(lens_dir):
+            continue
+        out += [os.path.join(lens_rel, n) for n in sorted(os.listdir(lens_dir))
+                if any(fnmatch.fnmatch(n, pat) for pat in LENS_PATTERNS)]
+    return out
+
+
 def write_zip(path, rows, files_by_dir, header, dry_run):
     files = []
     for r in rows:
@@ -69,6 +87,7 @@ def write_zip(path, rows, files_by_dir, header, dry_run):
             if not any(fnmatch.fnmatch(os.path.basename(f), pat) for f in band_files):
                 print(f'  WARNING {r["path"]}: no {pat.replace("*", "<S>")} on disk')
         files += band_files
+    files += lens_files(rows)
     size = sum(os.path.getsize(os.path.join(ws_path, f)) for f in files)
     print(f'  {os.path.relpath(path, ws_path):34s} {len(rows):3d} bands  {len(files):5d} files  '
           f'{size / 1e6:7.1f} MB')
