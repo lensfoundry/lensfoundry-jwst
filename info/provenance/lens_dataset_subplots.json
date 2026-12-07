@@ -809,7 +809,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.03,
-                "frac_masked": 0.118837,
+                "frac_masked": 0.119531,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT2147-50/F200W/stamp12_dataset.png"
             },
@@ -819,7 +820,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.13715,
+                "frac_masked": 0.138425,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT2147-50/F277W/stamp12_dataset.png"
             },
@@ -829,7 +831,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.10865,
+                "frac_masked": 0.109925,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT2147-50/F356W/stamp12_dataset.png"
             },
@@ -839,7 +842,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.054325,
+                "frac_masked": 0.0556,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT2147-50/F444W/stamp12_dataset.png"
             }
