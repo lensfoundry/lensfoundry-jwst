@@ -1220,6 +1220,14 @@ the archives at the next full data version, with `make_zenodo_manifest.py` re-ru
 Regenerate after any re-cut or PSF rebuild:
 `uv run python -m lensfoundry.make_colour_index [--sample S] [--lens L]`.
 
+**`WHATSNEW.md` is the single history of "what's new" for the data record (2026-12-22).**
+It is tracked at the repo root, newest entry first. On every new data version: add the
+version's entry at the top, then rebuild `release/description.md`'s "What's new in
+version X" section from that entry and the "Earlier versions" section from the rest —
+the description mirrors the whole file, so a user landing on any version sees the full
+history in one place. Older versions' descriptions get the same backfill as free
+metadata-only edits; batch these like any description update.
+
 **The JWST data record is PUBLISHED: concept DOI `10.5281/zenodo.24670473`** (cite this
 one; version DOI `10.5281/zenodo.24917352` for v1.1, 17 files, 390 MB, 2026-12-07 —
 v1.1 carries SPT2147-50's redrawn contaminant masks and its positions restructured into
