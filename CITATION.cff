@@ -15,7 +15,9 @@ abstract: >-
   products (science images, noise maps, PSF kernels with uncertainty maps,
   hand-drawn masks and hand-marked multiple-image positions) are published
   separately in the companion data record (doi:10.5281/zenodo.24670473) —
-  most users want that record, not this software snapshot. Development and
+  most users want that record, not this software snapshot. What's new per software
+  release: software_changelog.md in the repository (the data record's history:
+  WHATSNEW.md there). Development and
   documentation: https://github.com/lensfoundry/lensfoundry-jwst
 authors:
   - family-names: Lange
