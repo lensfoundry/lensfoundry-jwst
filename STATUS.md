@@ -39,7 +39,7 @@ These are judgement calls, recorded with the evidence so far.
 - **COSJ095953+023319 — RESOLVED 2026-11-30.** The SE blob from the original set is fully
   covered by the contaminant mask — a deliberately masked blue interloper, radially
   elongated, absent from COWLS II's model — so it stays out (its stale
-  `n_positions_on_contaminant: 0` record notwithstanding). Sam's re-mark was verified on the
+  `n_positions_on_contaminant: 0` record notwithstanding). The re-mark was verified on the
   stamps: mark 0 = the NW bright image knot (peak within 0.05″, S/N 89–139), mark 1 = the SW
   fold knot (0.08″, S/N 81–118), mark 2 = the lens core (the intended central-image marker).
   The knots share one red source colour (+0.8 / +0.9..1.5 / +0.4, AB
@@ -53,7 +53,7 @@ These are judgement calls, recorded with the evidence so far.
     edges).
 - **COSJ100119+014849 — RESOLVED 2026-11-30.** The disc's "faint arc with no counter-image"
   is the disc lens's giant cusp arc, the dominant feature in COWLS II's lens-subtracted
-  panels — and Sam's m4 click on it (+1.305E, +0.855N, S/N 15) is correct. All five marks
+  panels — and the m4 mark on it (+1.305E, +0.855N, S/N 15) is correct. All five marks
   sit on real features: m0 (+0.33, −1.53) S/N 29–30, m1 (+0.69, −0.99) S/N 45–64 near the
   second-lens knot (COWLS II's image at (+0.96, −1.26), 0.19″ away), m2/m3 on the disc's
   E-tip smudge (+1.275, −0.585) / (+1.485, −0.525) — 0.22″ apart on the same smudge, keep
