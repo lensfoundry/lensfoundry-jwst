@@ -185,9 +185,10 @@ Python **3.13** (not the HST repo's 3.12.13: `jwst` 3.0.0 needs ≥3.11, and the
 have separate envs anyway). Pinned: `jwst==3.0.0` (STScI Build 13.0, the ops version from
 2026-09), `stpsf==2.2.0` (WebbPSF's successor). `astropy`, `numpy`, `photutils`, `scipy`,
 `crds`, `astroquery`, `matplotlib`, `tqdm` float at ≥ the versions jwst 3.0.0 wants.
-`autolens` (≥2026.10.7.1) is there for the GUI scripts (`al.Scribbler`) and the dataset
-subplots; it resolved cleanly beside jwst (checked 2026-10-01). The floor is 2026.10.7.1
-because the mask GUIs now rely on that release's `Scribbler` features (see *Masks*).
+The GUI stack no longer needs PyAutoLens (2026-12-19, the core's de-pyauto: the
+Scribbler, display helpers, positions JSON I/O and the dataset-subplot renderer are
+vendored in the `lensfoundry` core as `lensfoundry.gui` — see the core AGENTS.md);
+`make_extra_galaxies.py`'s autolens import was dead and is removed.
 
 **The repo root is derived from `__file__`, never hard-coded** — every script sets
 `ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))`, runners take

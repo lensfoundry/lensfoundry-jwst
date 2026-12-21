@@ -49,8 +49,6 @@ from lensfoundry import make_positions
 from lensfoundry import positions_io
 import stamp_paths
 
-import autolens as al
-
 ws_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD_JSON = info_json.path(ws_path, 'lens_extra_galaxies.json')
 SUFFIX = 'extra_galaxies_centres.json'

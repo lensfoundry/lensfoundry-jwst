@@ -747,7 +747,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.03,
-                "frac_masked": 0.052194,
+                "frac_masked": 0.056325,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F115W/stamp12_dataset.png"
             },
@@ -757,7 +758,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.03,
-                "frac_masked": 0.051144,
+                "frac_masked": 0.055494,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F150W/stamp12_dataset.png"
             },
@@ -767,7 +769,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.03,
-                "frac_masked": 0.049606,
+                "frac_masked": 0.055238,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F200W/stamp12_dataset.png"
             },
@@ -777,7 +780,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.10445,
+                "frac_masked": 0.11605,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F277W/stamp12_dataset.png"
             },
@@ -787,7 +791,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.095375,
+                "frac_masked": 0.10455,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F356W/stamp12_dataset.png"
             },
@@ -797,7 +802,8 @@
                 "stretch": "asinh",
                 "cmap": "inferno",
                 "pixel_scale_arcsec": 0.06,
-                "frac_masked": 0.063925,
+                "frac_masked": 0.0688,
+                "bcfill": false,
                 "variant": "standard",
                 "output": "data/stamps/templates/SPT0418-47/F444W/stamp12_dataset.png"
             }
