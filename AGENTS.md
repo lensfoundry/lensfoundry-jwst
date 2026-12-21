@@ -1228,6 +1228,14 @@ the description mirrors the whole file, so a user landing on any version sees th
 history in one place. Older versions' descriptions get the same backfill as free
 metadata-only edits; batch these like any description update.
 
+**`software_changelog.md` is the software-side history (2026-12-22).** Tracked at the
+repo root next to `WHATSNEW.md`, newest first, at the level of the philosophical
+changes — the design decisions and what they mean for the products, not every line.
+On every software release: add its entry at the top, and after the Zenodo software
+record auto-archives from the GitHub release, mirror the cumulative changelog into the
+record's description as a metadata-only edit (the auto-archive resets the description
+to the CITATION.cff abstract).
+
 **The JWST data record is PUBLISHED: concept DOI `10.5281/zenodo.24670473`** (cite this
 one; version DOI `10.5281/zenodo.24917352` for v1.1, 17 files, 390 MB, 2026-12-07 —
 v1.1 carries SPT2147-50's redrawn contaminant masks and its positions restructured into
