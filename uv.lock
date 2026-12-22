@@ -665,8 +665,8 @@ wheels = [
 
 [[package]]
 name = "lensfoundry"
-version = "1.2.0"
-source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.2.0#0ad1c63d58d777f3a027955ad446c176a5dad043" }
+version = "1.2.1"
+source = { git = "https://github.com/lensfoundry/lensfoundry?rev=v1.2.1#86f66881f02405ba2ef2f2ac0d47d5fbbee697ad" }
 dependencies = [
     { name = "astropy" },
     { name = "matplotlib" },
@@ -701,7 +701,7 @@ requires-dist = [
     { name = "astroquery", specifier = ">=0.4.11" },
     { name = "crds", specifier = ">=14.0" },
     { name = "jwst", specifier = "==3.0.0" },
-    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.2.0" },
+    { name = "lensfoundry", git = "https://github.com/lensfoundry/lensfoundry?rev=v1.2.1" },
     { name = "matplotlib", specifier = ">=3.10" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "photutils", specifier = ">=3.0" },
